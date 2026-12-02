@@ -138,6 +138,9 @@ conda activate """ + conda + """
       self.__msg(' '.join(cmd), level=self.MSG_DEBUG)
       sub = subprocess.run(cmd)
 
+    if os.getenv('MPASWF_NO_SUBMIT'):
+      print('MPASWF_NO_SUBMIT set: experiment generated in '+scriptDir+', not installed or played (r6 conv-met hand-off, 2026-11-13)')
+      return
     cmd = ['./submit.csh']
     self.__msg(' '.join(cmd), level=self.MSG_DEBUG)
     sub = subprocess.run(cmd)

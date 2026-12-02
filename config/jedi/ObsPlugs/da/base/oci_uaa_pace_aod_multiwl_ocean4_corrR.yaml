@@ -1,0 +1,30 @@
+- obs space:
+    <<: *ObsSpace
+    name: AodCRTM
+    _obsdatain: &ObsDataIn
+      engine:
+        type: H5File
+        obsfile: {{InDBDir}}/oci_uaa_pace_aod_multiwl_ocean4_corrR_obs_{{thisValidDate}}.h5
+        missing file action: warn
+    _obsdataout: &ObsDataOut
+      engine:
+        type: H5File
+        obsfile: {{OutDBDir}}{{MemberDir}}/{{obsPrefix}}_oci_uaa_pace_aod_multiwl_ocean4_corrR{{ObsOutSuffix}}.h5
+    obsdatain:
+      <<: *{{ObsDataIn}}
+    {{ObsDataOut}}
+    simulated variables: [aerosolOpticalDepth]
+    channels: 1-9
+  # 2026-10-31: inter-channel error correlation from OCI-minus-AERONET residuals (ocean, Jul 21 - Sep 15 2024),
+  # channels 3-6 (480/550/670/870 nm), shrunk 0.1 toward identity so the smallest eigenvalue is 0.1.
+  obs error:
+    covariance model: cross variable covariances
+    input file: /glade/campaign/mmm/parc/syha/Project/PACE/pandac/codex/obserr_corr/obserror_corr_ocean4_shrunk.nc
+    reconditioning:
+      recondition method: No reconditioning
+  <<: *horizObsLoc
+  obs operator:
+    <<: *aodCRTMObsOperator
+    obs options:
+      <<: *AODCRTMObsOptions
+      Sensor_ID: v.oci_uaa

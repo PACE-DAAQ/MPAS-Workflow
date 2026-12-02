@@ -59,6 +59,10 @@ class ExtendedForecast(Component):
     ## updateSea
     # whether to update surface fields before a forecast (e.g., sst, xice)
     'updateSea': [False, bool],
+    ## surfaceUpdateFile / surfaceInputInterval: time-varying SST/xice file read through the
+    # MPAS surface stream every surfaceInputInterval when updateSea is true (same as Forecast)
+    'surfaceUpdateFile': [None, str],
+    'surfaceInputInterval': ['24:00:00', str],
 
     ## updateATMVarsFromCold
     # whether to update the IC atmospheric variables from the cold-start IC
@@ -157,6 +161,9 @@ class ExtendedForecast(Component):
       states[0].prefix(),
       self.updateATMVarsFromCold,
       self['restart interval'],
+      'central',
+      self['surfaceUpdateFile'] or '',
+      str(self['surfaceInputInterval']),
     ]
     self.meanAnaArgs = ' '.join(['"'+str(a)+'"' for a in args])
 
@@ -178,6 +185,9 @@ class ExtendedForecast(Component):
           states[mm-1].prefix(),
           self.updateATMVarsFromCold,
           self['restart interval'],
+          'central',
+          self['surfaceUpdateFile'] or '',
+          str(self['surfaceInputInterval']),
         ]
         self.ensAnaArgs[str(mm)] = ' '.join(['"'+str(a)+'"' for a in args])
       else:
@@ -248,6 +258,9 @@ class ExtendedForecast(Component):
       meanInternalAnaIC.prefix(),
       self.updateATMVarsFromCold,
       self['restart interval'],
+      'central',
+      self['surfaceUpdateFile'] or '',
+      str(self['surfaceInputInterval']),
     ]
     self.meanAnaArgs = ' '.join(['"'+str(a)+'"' for a in args])
 
@@ -268,6 +281,9 @@ class ExtendedForecast(Component):
         states[mm-1].prefix(),
         self.updateATMVarsFromCold,
         self['restart interval'],
+        'central',
+        self['surfaceUpdateFile'] or '',
+        str(self['surfaceInputInterval']),
       ]
       self.ensAnaArgs[str(mm)] = ' '.join(['"'+str(a)+'"' for a in args])
 

@@ -127,6 +127,12 @@ ssEXTTAU
 suEXTTAU
 brEXTTAU
 niEXTTAU
+duEXTT25
+duEXTTFM
+ssEXTT25
+ssEXTTFM
+niEXTT25
+niEXTTFM
 firesize_avg
 firesize_std
 frp_avg
@@ -135,3 +141,7 @@ k1_injH_bot
 k2_injH_top
 injH_bot
 injH_top
+totEXTT25
+totSCAT25
+totEXTTFM
+totSCATFM

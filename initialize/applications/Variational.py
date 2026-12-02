@@ -81,6 +81,14 @@ class Variational(Component):
     # as measured by ABI and AHI observations
     'ABEInflation': [False, bool],
 
+    ## ensembleInflationValue
+    # global multiplier on the ensemble perturbations (oops EnsembleCovariance 'inflation value'); 1.0 = off
+    'ensembleInflationValue': [1.0, float],
+    ## analysisAerosols
+    # keep the GOCART2G aerosol species in the analysis (increment) variables; false = meteorology-only analysis
+    # (aerosols stay in the state and are carried by the forecast). r6 conv-met tests, 2026-11-13.
+    'analysisAerosols': [True, bool],
+
     ## ABEIChannel
     # ABI and AHI channel used to determine the inflation factor
     'ABEIChannel': [8, int, [8, 9, 10]],

@@ -356,7 +356,7 @@ rm -f ./FAIL
 if ( $?onlineEmissionFactors ) then
   if ( "$onlineEmissionFactors" == "True" ) then
     if ( ! $?nEnsFCMembers ) set nEnsFCMembers = 0
-    python3 ${mainScriptDir}/tools/emission_members.py --table "$emissionMemberTable" --count $nEnsFCMembers --role $ArgEmissionRole --member $ArgMember --dust $dustEmissionFactor --seasalt $seasaltEmissionFactor --csh emission_member.csh
+    python3 ${mainScriptDir}/tools/emission_members.py --table "$emissionMemberTable" --count $nEnsFCMembers --role $ArgEmissionRole --member $ArgMember --dust $dustEmissionFactor --seasalt $seasaltEmissionFactor --fire $fireEmissionFactor --csh emission_member.csh
     if ( $status != 0 ) then
       echo "ERROR: invalid emission member configuration" > ./FAIL
       exit 1
@@ -497,6 +497,17 @@ sed -i 's@modelDT@'${TimeStep}'@' $NamelistFile
 sed -i 's@diffusionLengthScale@'${DiffusionLengthScale}'@' $NamelistFile
 set configDODACycling = `echo "$ArgDACycling" | sed 's/\(.*\)/\L\1/'` # converts to lower-case
 sed -i 's@configDODACycling@'${configDODACycling}'@' $NamelistFile
+# Keep the namelist SST switch consistent with the surface stream: true only when a
+# time-varying surface file is read (ArgUpdateSea True with ArgSurfaceUpdateFile),
+# false otherwise, whatever the template says. The template sets
+# config_sst_update = true; with ArgUpdateSea False the surface stream interval is
+# 'none', and physics_run_init then aborts in mpas_set_timeInterval (list-directed
+# read of 'none'), e.g. every ColdForecast. (2026-10-30)
+if ("${ArgUpdateSea}" == True && "${ArgSurfaceUpdateFile}" != "") then
+  sed -i 's@config_sst_update *=.*@config_sst_update          = true@' $NamelistFile
+else
+  sed -i 's@config_sst_update *=.*@config_sst_update          = false@' $NamelistFile
+endif
 if ( ${self_IAU} == True ) then
   sed -i 's@{{IAU}}@on@' $NamelistFile
   echo "$0 (INFO): IAU is turned on."
@@ -541,7 +552,9 @@ set prmFRP   = `echo "${doFrp}" | tr '[A-Z]' '[a-z]'`
 sed -i 's@PRMbburnFlag@'${prmBburn}'@' $NamelistFile
 sed -i 's@PRMfrpFlag@'${prmFRP}'@' $NamelistFile
 if ( $?selectedDustFactor ) then
-  python3 ${mainScriptDir}/tools/emission_members.py --dust $selectedDustFactor --seasalt $selectedSeasaltFactor --namelist $NamelistFile
+  set maringFlag = False
+  if ( $?dustMaringCorrection ) set maringFlag = "$dustMaringCorrection"
+  python3 ${mainScriptDir}/tools/emission_members.py --dust $selectedDustFactor --seasalt $selectedSeasaltFactor --fire $selectedFireFactor --maring $maringFlag --namelist $NamelistFile
   if ( $status != 0 ) then
     echo "ERROR: emission-factor namelist generation failed" > ./FAIL
     exit 1
@@ -653,7 +666,7 @@ if ("${updateATMVarsFromCold}" == True) then
   # forecast environment intentionally has no Python netCDF4 package, while
   # environmentNPL.csh supplies the supported NumPy/netCDF4 stack. A child csh
   # prevents the conda modules and libraries from leaking into atmosphere_model.
-  csh -f -c "cd ${mainScriptDir}; source config/environmentNPL.csh; python3 tools/copy_mpas_vars.py $carryFlags ${icFile}_tmp ${icFile}"
+  csh -f -c "cd ${mainScriptDir}; source config/environmentNPL.csh; python3 tools/copy_mpas_vars.py $carryFlags ${cwd}/${icFile}_tmp ${cwd}/${icFile}"
   # copy_mpas_vars.py fails fast when a cycling-state variable is missing. tcsh
   # does not abort on a non-zero child, so without this check the guard becomes a
   # silent no-op and the forecast runs from the untouched cold IC, discarding the
