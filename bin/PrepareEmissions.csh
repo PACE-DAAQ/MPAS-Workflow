@@ -135,8 +135,9 @@ if ( "$emissionsPrepareMesh" == "True" || \
      "$emissionsPrepareCamsBiog" == "True" || \
      "$emissionsPrepareCeds" == "True" || \
      "$emissionsPrepareGfas" == "True" || \
-     "$emissionsPrepareQfed" == "True" ) then
-  $py -m mpas_emissions.prepare_mesh --mesh "$meshFile" --cache-dir "$cacheDir"
+     "$emissionsPrepareQfed" == "True" || \
+     "$emissionsPrepareGbbepx" == "True" ) then
+  $py -m mpas_emissions.prepare_mesh --mesh "$meshFile" --cache-dir "$cacheDir" --grid-name "$emissionsGridName"
   if ( $status != 0 ) then
     echo "ERROR PrepareEmissions: mesh preparation failed" > ./FAIL
     exit 1
@@ -223,10 +224,10 @@ if ( "$doBburnPrm" == "True" && "$emissionsPrmSource" == "prebuilt" ) then
 endif
 
 
-# Config-driven regular-grid inventories.  CEDS/GFAS/QFED share the same engine;
-# their YAML files define source filenames/variables/units/cadence and the exact
-# MPAS output names expected by SetStreamsVariant.csh.
-foreach inv ( ceds gfas qfed )
+# Config-driven regular-grid inventories.  CEDS/GFAS/QFED/GBBEPx share the same
+# engine; their YAML files define source filenames/variables/units/cadence and the
+# exact MPAS output names expected by SetStreamsVariant.csh.
+foreach inv ( ceds gfas qfed gbbepx )
   set doIt = "False"
   set cfg = ""
   set weights = ""
@@ -242,6 +243,10 @@ foreach inv ( ceds gfas qfed )
     set doIt = "$emissionsPrepareQfed"
     set cfg = "$emissionsQfedConfig"
     set weights = "$emissionsQfedWeightsFile"
+  else if ( "$inv" == "gbbepx" ) then
+    set doIt = "$emissionsPrepareGbbepx"
+    set cfg = "$emissionsGbbepxConfig"
+    set weights = "$emissionsGbbepxWeightsFile"
   endif
   if ( "$doIt" == "True" ) then
     if ( "$cfg" == "" ) then
@@ -259,5 +264,38 @@ foreach inv ( ceds gfas qfed )
     endif
   endif
 end
+
+# Generate separately from emissions, using exactly the staged fire-size sources.
+if ( "$emissionsPrmVegetation" == "True" ) then
+  if ( "$emissionsPrmVegetationConfig" != "" ) then
+    set emissionPeriod = "${emissionYear}"
+    if ( $?EmissionPeriod ) then
+      if ( "$EmissionPeriod" != "" ) set emissionPeriod = "${EmissionPeriod}"
+    endif
+    set supportFire = "$emissionsPrmVegetationFireSize"
+    if ( "$supportFire" == "" ) then
+      set supportName = `echo "$PRMAreaFile" | sed 's@{{nCells}}@'${nCellsOuter}'@' | sed 's@{{year}}@'${emissionYear}'@' | sed 's@{{period}}@'${emissionPeriod}'@' | sed 's@{{grid}}@'${emissionsGridName}'@'`
+      set supportFire = "$outDir/$supportName"
+    endif
+    $py "$toolsDir/prepare_prm_support.py" --config "$emissionsPrmVegetationConfig" \
+      --mesh "$meshFile" --fire-size "$supportFire" --output "$outDir/prm_support"
+    if ( $status != 0 ) then
+      echo "ERROR: YAML PRM support preparation failed" > ./FAIL
+      exit 1
+    endif
+  else
+  if ( "$emissionsPrmVegetationManifest" == "" || "$emissionsPrmVegetationFireSize" == "" ) then
+    echo "ERROR: source vegetation requires manifest and fire size file" > ./FAIL
+    exit 1
+  endif
+  $py tools/prm_source_vegetation.py --mesh "$meshFile" \
+    --manifest "$emissionsPrmVegetationManifest" --prm-input "$emissionsPrmVegetationFireSize" \
+    --output "$outDir/$emissionsPrmVegetationFile" --reuse-validated
+  if ( $status != 0 ) then
+    echo "ERROR: PRM source vegetation preparation failed" > ./FAIL
+    exit 1
+  endif
+  endif
+endif
 
 echo "PrepareEmissions complete: $outDir"

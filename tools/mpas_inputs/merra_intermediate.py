@@ -15,7 +15,12 @@ is the lowest MERRA-2 layer.
 
 A missing source file or a missing source variable is an error: the workflow must never start a
 forecast from silently zeroed chemistry.
+
+Credit: adapted from ``run_processing.py`` of the project MERRA-IC (init_MPAS-GOCART2G) tools and
+the ``create_gocartMPAS_ic.bash`` workflow supplied with MPAS-Workflow issue #2.  The algorithm,
+record layout and constants are unchanged; the output is byte-identical to that converter.
 """
+import os
 import struct
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -115,10 +120,12 @@ class SourceFiles:
         if entry is None or entry[0] != path:
             if entry is not None:
                 entry[1].close()
+            if not os.path.exists(path):
+                raise FileNotFoundError(f"Required MERRA chemistry source is unavailable: {path}")
             try:
                 nc = Dataset(path, "r")
             except OSError as err:
-                raise FileNotFoundError(f"Required MERRA chemistry source is unavailable: {path}") from err
+                raise OSError(f"Required MERRA chemistry source exists but cannot be read: {path} ({err})") from err
             self.handles[file_key] = (path, nc)
         return self.handles[file_key][1]
 

@@ -102,6 +102,7 @@ ln -sfv ${ExternalAnalysesDir}/${externalanalyses__UngribPrefix}* ./
 ## link MPAS mesh graph info
 rm ./x${ArgRatio}.${ArgNCells}.graph.info*
 ln -sfv $GraphInfoDir/x${ArgRatio}.${ArgNCells}.graph.info* .
+echo $GraphInfoDir/x${ArgRatio}.${ArgNCells}.graph.info
 
 ## Link MPAS invariant field
 if ( $ArgType == "Outer" ) then
@@ -240,9 +241,9 @@ if ( "${initicChemistryMode}" != "off" ) then
     echo "ERROR ${0}: unresolved placeholder in ${StreamsFileInit}" > ./FAIL
     exit 1
   endif
-  ## PRM fire-statistics file (2026-10-30): with config_init_bburnPRM = true init_atmosphere reads the
-  ## four prm_lowbc_* streams, but only the emission inventories were linked here, so every init run
-  ## logged "attempted to read non-existent file" for the FINN PRM file and initialized fire size and
+  ## PRM fire-statistics file. With config_init_bburnPRM = true, init_atmosphere reads the four
+  ## prm_lowbc_* streams, but only the emission inventories are linked here, so every init run
+  ## logs "attempted to read non-existent file" for the PRM file and initializes fire size and
   ## FRP to zero (harmless: the forecast re-reads the file itself). Link it when it exists.
   ## prmAreaFileResolved is set by SetStreamsVariant.csh (sourced above); PRMAreaDir by config/auto/build.csh.
   if ( $?PRMAreaDir && $?prmAreaFileResolved ) then
@@ -269,6 +270,12 @@ else
   set prmInit = false
 endif
 sed -i 's@PRMinitFlag@'${prmInit}'@' $NamelistFileInit
+# ERA5 adjustments
+if ( "${externalanalyses__UngribPrefix}" == "ERA5" ) then
+  sed -i "s@config_met_prefix = .*@config_met_prefix = 'ERA5'@g" $NamelistFileInit
+  sed -i "s@config_nfglevels = .*@config_nfglevels = 138@g" $NamelistFileInit
+  sed -i "s@config_use_spechumd = .*@config_use_spechumd = true@g" $NamelistFileInit
+endif
 
 # Run the executable
 # ==================

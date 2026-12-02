@@ -38,7 +38,7 @@ observations:
         hofx:
           common: "{{ObservationsWorkDir}}"
 
-    GladeRDAOnline:
+    CampaignOnline:
       PrepareObservationsTasks:
       - GetObs
       - ObsToIODA
@@ -63,6 +63,7 @@ observations:
         gnssrobndmo-nopseudo: gnssro
         gnssrorefncep: gnssro
         gnssrorefncep_tunedErrors: gnssro
+        gnssarobndropp2d: gnssaro
         amsua-cld_aqua: amsua_aqua
         amsua-cld_metop-a: amsua_metop-a
         amsua-cld_metop-b: amsua_metop-b
@@ -100,25 +101,27 @@ observations:
         viirs_aod_db_npp: viirs_aod_db_npp-thinned0p8 # Thinned
         viirs_aod_db_n20: viirs_aod_db_n20-thinned0p8 # Thinned
         viirs_aod_db_n20_r4: viirs_aod_db_n20-thinned0p8   # round four: same thinned VIIRS files, looser background check
+        oci_uaa_pace_aod_raw_r4: oci_uaa_pace_aod   # round four: raw (uncorrected) OCI files, stepwise obs error on raw AOD
         oci_uaa_pace_aod_multiwl: oci_uaa_pace_aod   # same IODA files as oci_uaa_pace_aod; 354/550/870 nm active
+        oci_uaa_pace_aod_multiwl_raw_r4: oci_uaa_pace_aod   # round four multiwl: same raw OCI files, channels 1,4,6 active
+        harp2_fmapol_pace_aod: harp2_fmapol_pace_aod_v4        # files are <name>_v4_obs_<date>.h5
+        harp2_fmapol_pace_aod_r4: harp2_fmapol_pace_aod_v4   # round four polar: raw v4 files, 550 nm active
+        harp2_fmapol_pace_aod_bc_r4: harp2_fmapol_pace_aod_bc_r4   # polar_new: AERONET L2.0 bias-corrected copies (obs_bc/)
+        spexone_remotap_pace_aod: spexone_remotap_pace_aod_v4
+        spexone_remotap_pace_aod_r4: spexone_remotap_pace_aod_v4   # polar_new: raw v4 RemoTAP, 20-km thinning, 550 nm (ch8) active
+        spexone_fmapol_pace_aod: spexone_fmapol_pace_aod_v4
+        spexone_fmapol_pace_aod_r4: spexone_fmapol_pace_aod_v4   # round four polar: raw v4 files, 548 nm active
         oci_uaa_pace_aod_bc: oci_uaa_pace_aod_bc   # round two: 550 nm bias-corrected copies (obs_bc/)
         oci_uaa_pace_aod_bc_r3: oci_uaa_pace_aod_bc   # round three: same corrected files, new stepwise obs error
-        oci_uaa_pace_aod_raw_r4: oci_uaa_pace_aod   # round four: raw (uncorrected) OCI files, stepwise obs error on raw AOD
         openaq_pm25_gocart: openaq_sfcpm   # r6: OpenAQ PM2.5 through the GOCART InsituPM operator, same files
         openaq_pm10_gocart: openaq_sfcpm   # r6: OpenAQ PM10 through the GOCART InsituPM operator, same files
-        oci_uaa_pace_aod_multiwl_raw_r4: oci_uaa_pace_aod   # round four multiwl: same raw OCI files, channels 1,4,6 active
         oci_uaa_pace_aod_raw_r4_land: oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants
         oci_uaa_pace_aod_multiwl_ocean4: oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants
         oci_uaa_pace_aod_multiwl_ocean4_corrR: oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants
         oci_uaa_pace_aod_multiwl_bc: oci_uaa_pace_aod_bc3   # multiwl round two: 354+550 land-corrected copies (obs_bc/)
-        harp2_fmapol_pace_aod: harp2_fmapol_pace_aod_v4        # files are <name>_v4_obs_<date>.h5
-        harp2_fmapol_pace_aod_r4: harp2_fmapol_pace_aod_v4   # round four polar: raw v4 files, 60-km thinning, 550 nm active
         harp2_fmapol_pace_aod_bc: harp2_fmapol_pace_aod_bc      # round two: land-corrected 549 nm, surfaceQualifier repaired (obs_bc/)
         harp2_fmapol_pace_aod_h1: harp2_fmapol_pace_aod_v4      # pilot H1: raw magnitude, retuned error
-        spexone_remotap_pace_aod: spexone_remotap_pace_aod_v4
         spexone_remotap_pace_aod_r5: spexone_remotap_pace_aod_v4   # r5 pace variant: 440/550/870 active, PreQC 0 only, 20 km
-        spexone_fmapol_pace_aod: spexone_fmapol_pace_aod_v4
-        spexone_fmapol_pace_aod_r4: spexone_fmapol_pace_aod_v4   # round four polar: raw v4 files, 60-km thinning, 548 nm active
 
       IODADirectory:
         da:
@@ -175,32 +178,34 @@ observations:
 
           ## aod
           oci_uaa_pace_aod: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
+          oci_uaa_pace_aod_raw_r4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
           oci_uaa_pace_aod_multiwl: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
+          oci_uaa_pace_aod_multiwl_raw_r4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
+          modis_aqua_aod:   /glade/campaign/ncar/nmmm0081/input/obs/modis_aqua_aod
+          modis_terra_aod:  /glade/campaign/ncar/nmmm0081/input/obs/modis_terra_aod
+          viirs_aod_db_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
+          viirs_aod_db_n20_r4: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
           oci_uaa_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc
           oci_uaa_pace_aod_bc_r3: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc
-          oci_uaa_pace_aod_raw_r4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
-          oci_uaa_pace_aod_multiwl_raw_r4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # round four multiwl: same raw OCI files, channels 1,4,6 active
           oci_uaa_pace_aod_raw_r4_land: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
           oci_uaa_pace_aod_multiwl_ocean4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
           oci_uaa_pace_aod_multiwl_ocean4_corrR: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
           oci_uaa_pace_aod_multiwl_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc3
-          modis_aqua_aod:   /glade/campaign/ncar/nmmm0081/input/obs/modis_aqua_aod
-          modis_terra_aod:  /glade/campaign/ncar/nmmm0081/input/obs/modis_terra_aod
-          viirs_aod_db_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
-          viirs_aod_db_n20_r4: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8   # round four: same thinned VIIRS files, looser background check
           viirs_aod_dt_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_dt_n20-thinned0p8
           viirs_aod_db_npp: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_npp-thinned0p8
           viirs_aod_dt_npp: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_dt_npp-thinned0p8
           harp2_fmapol_pace_aod: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
           harp2_fmapol_pace_aod_r4: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
-          harp2_fmapol_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/harp2_fmapol_pace_aod_bc
-          harp2_fmapol_pace_aod_h1: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
+          harp2_fmapol_pace_aod_bc_r4: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/harp2_fmapol_pace_aod_bc_r4
           spexone_remotap_pace_aod: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
-          spexone_remotap_pace_aod_r5: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
+          spexone_remotap_pace_aod_r4: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
           spexone_fmapol_pace_aod: /glade/campaign/ncar/nmmm0081/input/obs/spexone_fmapol_pace_aod_v4
           spexone_fmapol_pace_aod_r4: /glade/campaign/ncar/nmmm0081/input/obs/spexone_fmapol_pace_aod_v4
           aeronet_l15_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l15_aod
-          aeronet_l20_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l20_aod   # AERONET Level 2.0, monitoring only
+          aeronet_l20_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l20_aod   # AERONET Level 2.0, monitoring only; correct channel order
+          harp2_fmapol_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/harp2_fmapol_pace_aod_bc
+          harp2_fmapol_pace_aod_h1: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
+          spexone_remotap_pace_aod_r5: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
 
           ## surface PM
           openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
@@ -260,32 +265,34 @@ observations:
 
           ## aod
           oci_uaa_pace_aod: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
+          oci_uaa_pace_aod_raw_r4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
           oci_uaa_pace_aod_multiwl: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
+          oci_uaa_pace_aod_multiwl_raw_r4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
+          modis_aqua_aod:   /glade/campaign/ncar/nmmm0081/input/obs/modis_aqua_aod
+          modis_terra_aod:  /glade/campaign/ncar/nmmm0081/input/obs/modis_terra_aod
+          viirs_aod_db_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
+          viirs_aod_db_n20_r4: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
           oci_uaa_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc
           oci_uaa_pace_aod_bc_r3: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc
-          oci_uaa_pace_aod_raw_r4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod
-          oci_uaa_pace_aod_multiwl_raw_r4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # round four multiwl: same raw OCI files, channels 1,4,6 active
           oci_uaa_pace_aod_raw_r4_land: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
           oci_uaa_pace_aod_multiwl_ocean4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
           oci_uaa_pace_aod_multiwl_ocean4_corrR: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
           oci_uaa_pace_aod_multiwl_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc3
-          modis_aqua_aod:   /glade/campaign/ncar/nmmm0081/input/obs/modis_aqua_aod
-          modis_terra_aod:  /glade/campaign/ncar/nmmm0081/input/obs/modis_terra_aod
-          viirs_aod_db_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
-          viirs_aod_db_n20_r4: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8   # round four: same thinned VIIRS files, looser background check
           viirs_aod_dt_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_dt_n20-thinned0p8
           viirs_aod_db_npp: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_npp-thinned0p8
           viirs_aod_dt_npp: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_dt_npp-thinned0p8
           harp2_fmapol_pace_aod: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
           harp2_fmapol_pace_aod_r4: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
-          harp2_fmapol_pace_aod_h1: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
-          harp2_fmapol_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/harp2_fmapol_pace_aod_bc
+          harp2_fmapol_pace_aod_bc_r4: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/harp2_fmapol_pace_aod_bc_r4
           spexone_remotap_pace_aod: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
-          spexone_remotap_pace_aod_r5: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
+          spexone_remotap_pace_aod_r4: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
           spexone_fmapol_pace_aod: /glade/campaign/ncar/nmmm0081/input/obs/spexone_fmapol_pace_aod_v4
           spexone_fmapol_pace_aod_r4: /glade/campaign/ncar/nmmm0081/input/obs/spexone_fmapol_pace_aod_v4
           aeronet_l15_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l15_aod
-          aeronet_l20_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l20_aod   # AERONET Level 2.0, monitoring only
+          aeronet_l20_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l20_aod   # AERONET Level 2.0, monitoring only; correct channel order
+          harp2_fmapol_pace_aod_h1: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
+          harp2_fmapol_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/harp2_fmapol_pace_aod_bc
+          spexone_remotap_pace_aod_r5: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
 
           ## surface PM
           openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
@@ -312,6 +319,12 @@ observations:
       - amsua-cld_n15
       - amsua-cld_n18
       - amsua-cld_n19
+      - amsua-all_metop-a
+      - amsua-all_metop-b
+      - amsua-all_metop-c
+      - amsua-all_n15
+      - amsua-all_n18
+      - amsua-all_n19
       - iasi_metop-a
       - iasi_metop-b
       - iasi_metop-c
@@ -319,8 +332,27 @@ observations:
       - mhs_metop-b
       - mhs_n18
       - mhs_n19
+      - mhs-cld_metop-a
+      - mhs-cld_metop-b
+      - mhs-cld_n18
+      - mhs-cld_n19
+      - atms_n20
+      - atms_npp
+      - amsua_aqua_rttov
+      - amsua_metop-a_rttov
+      - amsua_metop-b_rttov
+      - amsua_n15_rttov
+      - amsua_n18_rttov
+      - amsua_n19_rttov
+      - mhs_metop-a_rttov
+      - mhs_metop-b_rttov
+      - mhs_n18_rttov
+      - mhs_n19_rttov
+      - iasi_metop-a_rttov
+      - iasi_metop-b_rttov
+      - mhs_n18_rttov12
 
-      IODAPrefix:
+      IODAPrefix: # define obs-space correspendance to ioda file name
         gnssrobndropp1d: gnssro
         gnssrobndnbam: gnssro
         gnssrobndmo: gnssro
@@ -333,8 +365,33 @@ observations:
         amsua-cld_n15: amsua_n15
         amsua-cld_n18: amsua_n18
         amsua-cld_n19: amsua_n19
+        amsua-all_metop-a: amsua_metop-a
+        amsua-all_metop-b: amsua_metop-b
+        amsua-all_metop-c: amsua_metop-c
+        amsua-all_n15: amsua_n15
+        amsua-all_n18: amsua_n18
+        amsua-all_n19: amsua_n19
+        amsua_aqua_rttov: amsua_aqua
+        amsua_metop-a_rttov: amsua_metop-a
+        amsua_metop-b_rttov: amsua_metop-b
+        amsua_n15_rttov: amsua_n15
+        amsua_n18_rttov: amsua_n18
+        amsua_n19_rttov: amsua_n19
+        amsua_n18_rttov12: amsua_n18
+        mhs-cld_metop-a: mhs_metop-a
+        mhs-cld_metop-b: mhs_metop-b
+        mhs-cld_n18: mhs_n18
+        mhs-cld_n19: mhs_n19
+        mhs_metop-a_rttov: mhs_metop-a
+        mhs_metop-b_rttov: mhs_metop-b
+        mhs_n18_rttov: mhs_n18
+        mhs_n19_rttov: mhs_n19
+        iasi_metop-a_rttov: iasi_metop-a
+        iasi_metop-b_rttov: iasi_metop-b
+        mhs_n18_rttov12: mhs_n18
         abi-clr_g16: abi_g16
         ahi-clr_himawari8: ahi_himawari8
+
 
       IODADirectory:
         da:
@@ -369,12 +426,37 @@ observations:
           amsua-cld_n15: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/raw_obs
           amsua-cld_n18: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/raw_obs
           amsua-cld_n19: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua-all_metop-a: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua-all_metop-b: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua-all_n15: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua-all_n18: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua-all_n19: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua_aqua_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua_metop-a_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua_metop-b_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua_n15_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua_n18_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua_n19_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          amsua_n18_rttov12: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
 
           ## mhs
           mhs_metop-a: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/no_bias
           mhs_metop-b: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/no_bias
           mhs_n18: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/no_bias
           mhs_n19: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/no_bias
+          mhs-cld_metop-a: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          mhs-cld_metop-b: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          mhs-cld_n18: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          mhs-cld_n19: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          mhs_metop-a_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          mhs_metop-b_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          mhs_n18_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          mhs_n19_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+          mhs_n18_rttov12: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/raw_obs
+
+          ## atms
+          atms_n20: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/raw_obs
+          atms_npp: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/raw_obs
 
           ## abi
           abi_g16: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/ABIASR/IODANC_THIN15KM_SUPEROB15X15_no-bias-correct
@@ -388,6 +470,8 @@ observations:
           iasi_metop-a: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/iasi_thin145km
           iasi_metop-b: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/iasi_thin145km
           iasi_metop-c: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/iasi_thin145km
+          iasi_metop-a_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/iasi_thin145km
+          iasi_metop-b_rttov: /glade/derecho/scratch/liuz/pandac_common/obsiodav3_intScanP_20230927/2018/iasi_thin145km
 
         hofx:
           ## anchor
@@ -428,6 +512,10 @@ observations:
           mhs_n18: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/bias_corr
           mhs_n19: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/bias_corr
 
+          ## atms
+          atms_n20: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/raw_obs
+          atms_npp: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/raw_obs
+
           ## abi
           abi_g16: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/ABIASR/IODANC_THIN15KM_SUPEROB15X15_no-bias-correct
           abi-clr_g16: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/ABIASR/IODANC_THIN15KM_SUPEROB15X15_no-bias-correct
@@ -445,7 +533,8 @@ observations:
         abi_g16: 15X15
         ahi_himawari8: 15X15
 
-    PANDACArchiveForVarBC_4d:
+
+    PANDACArchiveForVarBC2025:
       PrepareObservationsTasks: [ObsReady__]
 
       instrumentsAllowingBiasCorrection:
@@ -463,15 +552,36 @@ observations:
       - amsua-cld_n15
       - amsua-cld_n18
       - amsua-cld_n19
+      - amsua-all_metop-a
+      - amsua-all_metop-b
+      - amsua-all_metop-c
+      - amsua-all_n15
+      - amsua-all_n18
+      - amsua-all_n19
+      - mhs_metop-a
+      - mhs_metop-b
+      - mhs_metop-c
+      - mhs_n18
+      - mhs_n19
+      - mhs-cld_metop-a
+      - mhs-cld_metop-b
+      - mhs-cld_metop-c
+      - mhs-cld_n18
+      - mhs-cld_n19
+      - amsua_n18_rttov
+      - mhs_n18_rttov
+      - mhs_n18_rttov12
+      - atms_n21
+      - atms_n20
+      - atms_npp
       - iasi_metop-a
       - iasi_metop-b
       - iasi_metop-c
-      - mhs_metop-a
-      - mhs_metop-b
-      - mhs_n18
-      - mhs_n19
+      - cris-fsr_npp
+      - cris-fsr_n20
+      - cris-fsr_n21
 
-      IODAPrefix:
+      IODAPrefix: # define obs-space correspendance to ioda file name
         gnssrobndropp1d: gnssro
         gnssrobndnbam: gnssro
         gnssrobndmo: gnssro
@@ -481,120 +591,180 @@ observations:
         amsua-cld_aqua: amsua_aqua
         amsua-cld_metop-a: amsua_metop-a
         amsua-cld_metop-b: amsua_metop-b
+        amsua-cld_metop-c: amsua_metop-c
         amsua-cld_n15: amsua_n15
         amsua-cld_n18: amsua_n18
         amsua-cld_n19: amsua_n19
+        amsua-all_metop-a: amsua_metop-a
+        amsua-all_metop-b: amsua_metop-b
+        amsua-all_metop-c: amsua_metop-c
+        amsua-all_n15: amsua_n15
+        amsua-all_n18: amsua_n18
+        amsua-all_n19: amsua_n19
+        amsua_n18_rttov: amsua_n18
+        amsua_n18_rttov12: amsua_n18
+        mhs-cld_metop-a: mhs_metop-a
+        mhs-cld_metop-b: mhs_metop-b
+        mhs-cld_metop-c: mhs_metop-c
+        mhs-cld_n18: mhs_n18
+        mhs-cld_n19: mhs_n19
+        mhs_n18_rttov: mhs_n18
+        mhs_n18_rttov12: mhs_n18
         abi-clr_g16: abi_g16
         ahi-clr_himawari8: ahi_himawari8
+
 
       IODADirectory:
         da:
           ##anchor
-          #aircraft: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          aircraft: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
-          gnssrobndropp1d: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrobndnbam: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrobndmo: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrobndmo-nopseudo: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrorefncep: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrorefncep_tunedErrors: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          #satwind: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          #satwnd: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          #sfc: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          #sondes: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          satwind: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
-          satwnd: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
-          sfc: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
-          sondes: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
+          aircraft: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrobndropp1d: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrobndnbam: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrobndmo: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrobndmo-nopseudo: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrorefncep: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrorefncep_tunedErrors: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          satwind: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          satwnd: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          sfc: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          sondes: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
 
           ## amsua
-          amsua_aqua: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_metop-a: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_metop-b: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_n15: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_n18: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_n19: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_aqua: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_metop-a: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_metop-b: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_n15: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_n18: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_n19: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
+          amsua_aqua: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_n15: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_n18: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_n19: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_aqua: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_n15: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_n18: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_n19: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-all_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-all_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-all_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-all_n15: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-all_n18: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-all_n19: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_n18_rttov: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_n18_rttov12: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
 
           ## mhs
-          mhs_metop-a: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          mhs_metop-b: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          mhs_n18: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          mhs_n19: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
+          mhs_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_n18: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_n19: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs-cld_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs-cld_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs-cld_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs-cld_n18: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs-cld_n19: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_n18_rttov: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_n18_rttov12: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+
+          ## atms
+          atms_npp: /glade/derecho/scratch/jban/pandac_common/obsiodav3_intScanP_20230927/2025/raw_obs
+          atms_n20: /glade/derecho/scratch/jban/pandac_common/obsiodav3_intScanP_20230927/2025/raw_obs
+          atms_n21: /glade/derecho/scratch/jban/pandac_common/obsiodav3_intScanP_20230927/2025/raw_obs
 
           ## abi
-          abi_g16: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/ABIASR/IODANC_THIN15KM_SUPEROB15X15_no-bias-correct
-          abi-clr_g16: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/ABIASR/IODANC_THIN15KM_SUPERO15X15_no-bias-correct
+          abi_g16: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/ABIASR/IODANC_THIN15KM_SUPEROB15X15_no-bias-correct
+          abi-clr_g16: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/ABIASR/IODANC_THIN15KM_SUPEROB15X15_no-bias-correct
 
           ## ahi
-          ahi_himawari8: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/AHIASR/IODANC_SUPEROB15X15_no-bias-correct
-          ahi-clr_himawari8: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/AHIASR/IODANC_SUPEROB15X15_no-bias-correct
+          ahi_himawari8: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/AHIASR/IODANC_SUPEROB15X15_no-bias-correct
+          ahi-clr_himawari8: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/AHIASR/IODANC_SUPEROB15X15_no-bias-correct
 
           ## iasi
-          iasi_metop-a: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/iasi_thin145km
-          iasi_metop-b: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/iasi_thin145km
-          iasi_metop-c: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/iasi_thin145km
+          #iasi_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          #iasi_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          #iasi_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          iasi_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025/iasi_thin145km
+          iasi_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025/iasi_thin145km
+
+          ## cris
+          #cris-fsr_npp: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          #cris-fsr_n20: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          #cris-fsr_n21: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          cris-fsr_n20: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025/cris_thin145km
+          cris-fsr_n21: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025/cris_thin145km
 
         hofx:
           ## anchor
-          #aircraft: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          aircraft: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
-          gnssrobndropp1d: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrobndnbam: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrobndmo: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrobndmo-nopseudo: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrorefncep: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          gnssrorefncep_tunedErrors: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          #satwind: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          #satwnd: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          #sfc: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          #sondes: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          satwind: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
-          satwnd: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
-          sfc: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
-          sondes: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obs2ioda/conv_obs
+          sondes: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/conv_obs
+          aircraft: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrobndropp1d: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrobndnbam: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrobndmo: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrobndmo-nopseudo: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrorefncep: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          gnssrorefncep_tunedErrors: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          satwind: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          satwnd: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          sfc: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          sondes: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
 
           ## amsua
-          amsua_aqua: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_metop-a: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_metop-b: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_n15: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_n18: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua_n19: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_aqua: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_metop-a: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_metop-b: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_n15: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_n18: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          amsua-cld_n19: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
+          amsua_aqua: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_n15: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_n18: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua_n19: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_aqua: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_n15: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_n18: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          amsua-cld_n19: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
 
           ## mhs
-          mhs_metop-a: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          mhs_metop-b: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          mhs_n18: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
-          mhs_n19: /glade/scratch/jban/pandac/obsiodav3_intScanP_20230812/2018/raw_obs
+          mhs_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_n18: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_n19: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_n18_rttov: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          mhs_n18_rttov12: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+
+          ## atms
+          atms_npp: /glade/derecho/scratch/jban/pandac_common/obsiodav3_intScanP_20230927/2025/raw_obs
+          atms_n20: /glade/derecho/scratch/jban/pandac_common/obsiodav3_intScanP_20230927/2025/raw_obs
+          atms_n21: /glade/derecho/scratch/jban/pandac_common/obsiodav3_intScanP_20230927/2025/raw_obs
 
           ## abi
-          abi_g16: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/ABIASR/IODANC_THIN15KM_SUPEROB15X15_const-bias-correct
-          abi-clr_g16: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/ABIASR/IODANC_THIN15KM_SUPERO15X15_const-bias-correct
+          abi_g16: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/ABIASR/IODANC_THIN15KM_SUPEROB15X15_no-bias-correct
+          abi-clr_g16: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/ABIASR/IODANC_THIN15KM_SUPEROB15X15_no-bias-correct
 
           ## ahi
-          ahi_himawari8: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/AHIASR/IODANC_SUPEROB15X15_const-bias-correct
-          ahi-clr_himawari8: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/AHIASR/IODANC_SUPEROB15X15_const-bias-correct
+          ahi_himawari8: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/AHIASR/IODANC_SUPEROB15X15_no-bias-correct
+          ahi-clr_himawari8: /glade/campaign/mmm/parc/jban/pandac/obsiodav3_intScanP_20230927/2018/AHIASR/IODANC_SUPEROB15X15_no-bias-correct
 
           ## iasi
-          iasi_metop-a: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/iasi_thin145km
-          iasi_metop-b: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/iasi_thin145km
-          iasi_metop-c: /glade/p/mmm/parc/jban/pandac_common/obs/ioda_v3/2018/iasi_thin145km
+          #iasi_metop-a: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          #iasi_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          #iasi_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          iasi_metop-b: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025/iasi_thin145km
+          iasi_metop-c: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025/iasi_thin145km
+
+          ## cris
+          #cris-fsr_npp: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          #cris-fsr_n20: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          #cris-fsr_n21: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025
+          cris-fsr_n20: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025/cris_thin145km
+          cris-fsr_n21: /glade/campaign/mmm/parc/zhuming/pandac/obs/ioda_v3/2025/cris_thin145km
 
       IODASuperObGrid:
         abi_g16: 15X15
         ahi_himawari8: 15X15
+
 
     GenerateObs:
       PrepareObservationsTasks: [ObsReady__]
@@ -789,3 +959,51 @@ observations:
       IODASuperObGrid:
         abi_g16: 15X15
         ahi_himawari8: 15X15
+
+    SIOArchive:
+      PrepareObservationsTasks: [ObsReady__]
+
+      instrumentsAllowingBiasCorrection:
+      - amsua_aqua
+      - amsua_metop-a
+      - amsua_metop-b
+      - amsua_metop-c
+      - amsua_n15
+      - amsua_n18
+      - amsua_n19
+      - iasi_metop-a
+      - iasi_metop-b
+      - iasi_metop-c
+
+      IODAPrefix:
+        gnssarobndropp2d: gnssaro
+        gnssrobndropp2d: gnssro
+        gnssrobndropp1d: gnssro
+        gnssrobndnbam: gnssro
+        gnssrobndmo: gnssro
+        gnssrobndmo-nopseudo: gnssro
+        gnssrorefncep: gnssro
+        gnssrorefncep_tunedErrors: gnssro
+        amsua-cld_aqua: amsua_aqua
+        amsua-cld_metop-a: amsua_metop-a
+        amsua-cld_metop-b: amsua_metop-b
+        amsua-cld_n15: amsua_n15
+        amsua-cld_n18: amsua_n18
+        amsua-cld_n19: amsua_n19
+        abi-clr_g16: abi_g16
+        ahi-clr_himawari8: ahi_himawari8
+
+      IODADirectory:
+        da:
+          common: /glade/campaign/univ/ucsd0041/ivette/files_2023/ivette_GenerateObs_2023case/Observations
+          aircraft: /glade/campaign/mmm/parc/ivette/aro_new_exps/GenerateObs_ARO_prep48h/Observations
+          gnssarobndropp2d: /glade/campaign/mmm/parc/ivette/sio/aro/new_data_format/netcdf/aro_ioda_data
+
+        hofx:
+          common: /glade/campaign/univ/ucsd0041/ivette/files_2023/ivette_GenerateObs_2023case/Observations
+          aircraft: /glade/campaign/mmm/parc/ivette/aro_new_exps/GenerateObs_ARO_prep48h/Observations
+          gnssarobndropp2d: /glade/campaign/mmm/parc/ivette/sio/aro/new_data_format/netcdf/aro_ioda_data
+
+      IODASuperObGrid:
+        abi_g16: 59X59
+        ahi_himawari8: 101X101

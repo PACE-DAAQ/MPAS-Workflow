@@ -186,7 +186,7 @@ class ForecastOnlyCycle(SuiteBase):
     # Per-lead-time external analyses, observations and chemistry ICs exist so
     # the extended forecast can be verified against analyses/obs valid at each
     # lead time. With no post-processing requested they are pure overhead, and
-    # the analysis ones cannot succeed: GetGFSAnalysisFromRDA/UngribExternalAnalysis
+    # the analysis ones cannot succeed: GetGFSAnalysisFromGDEX/UngribExternalAnalysis
     # fetch only the analysis at the cycle time, so ExternalAnalysisToMPAS-<N>hr
     # has no source for N > 0 and init_atmosphere aborts. Fall back to the
     # components' own default of [0] -- just the analysis time.
@@ -197,7 +197,12 @@ class ForecastOnlyCycle(SuiteBase):
     # per-lead conversions that cannot succeed -- for the common case of a scenario
     # that leaves both defaults alone. Require post AND something actually
     # scheduled to verify.
-    verifies = bool(ef['post']) and (ef['meanTimes'] is not None or ef['ensTimes'] is not None)
+    # ensTimes only schedules work for more than one member (ExtendedForecast
+    # sets doEnsemble = ensTimes is not None and NN > 1).
+    verifies = bool(ef['post']) and (
+      ef['meanTimes'] is not None or
+      (ef['ensTimes'] is not None and members.n > 1)
+    )
     icOffsets = ef['extLengths'] if verifies else [0]
 
     for k, c_ in self.c.items():

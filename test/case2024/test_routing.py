@@ -52,9 +52,14 @@ class Routing(unittest.TestCase):
             'if ( "$PhysicsSuite" == "MPAS-GOCART2G" && "$ArgDACycling" == "True" ) then',
             forecast,
         )
-        self.assertIn('if ( "$useAuxCarry" == "True" ) then', forecast)
+        # The carry source does not depend on the carry switches: every GOCART2G
+        # DA cycle passes the prior forecast as --aux-source.
+        self.assertNotIn('useAuxCarry', forecast)
+        self.assertIn('--aux-source', forecast)
         self.assertIn('--include-hydrometeors', forecast)
         self.assertIn('source config/environmentNPL.csh; python3 tools/copy_mpas_vars.py', forecast)
+        # The NPL child shell cds to mainScriptDir, so the IC paths must be absolute.
+        self.assertIn('${cwd}/${icFile}_tmp ${cwd}/${icFile}', forecast)
 
     def test_central_and_all_members(self):
         with tempfile.TemporaryDirectory() as d:
@@ -70,9 +75,16 @@ class Routing(unittest.TestCase):
                 if role == 'central':
                     self.assertIsNone(out['inventories'])
                     self.assertEqual(out['dust_factor'], .4)
+                    self.assertIn('config_gocart2G_Ch_DU = 0.26', nl.read_text())
                     self.assertNotIn('biobEmissions', cfg.read_text())
                 else:
                     self.assertEqual(out['inventories']['biob'], BIOB[(member-1)%4])
-                self.assertEqual(nl.read_text().count('config_gocart2G_dust_emission_factor'), 1)
+                # The r5 gocartMPAS executable reads the dust factor as Ch_DU (0.65 per unit factor).
+                text = nl.read_text()
+                self.assertEqual(text.count('config_gocart2G_Ch_DU'), 1)
+                self.assertNotIn('config_gocart2G_dust_emission_factor', text)
+                # fire and Maring lines are written only when requested
+                self.assertNotIn('config_gocart2G_fire_emission_factor', text)
+                self.assertNotIn('config_gocart2G_dust_maring', text)
 
 if __name__ == '__main__': unittest.main()

@@ -1,19 +1,16 @@
 """Small, explicit unit conversions used by regular-grid inventories."""
 from __future__ import annotations
-import re
 import numpy as np
 
 AVOGADRO = 6.02214076e23
 
 
+import re
+
 def _norm(u: str) -> str:
-    """Canonical spelling: lower case, ``^`` exponents without parentheses,
-    so ``kg m-2 s-1``, ``kg m**-2 s**-1`` and ``kg m^(-2) s^(-1)`` all
-    normalize to ``kg m^-2 s^-1``."""
-    s = str(u).lower().replace("**", "^")
-    s = re.sub(r"\^\(\s*([-+]?\d+)\s*\)", r"^\1", s)   # m^(-2) -> m^-2
-    s = re.sub(r"(?<![\^\d])(-\d)", r"^\1", s)          # m-2 -> m^-2 (but not m^-2)
-    return " ".join(s.split())
+    text = str(u).lower().replace("**", "^")
+    text = re.sub(r"(?<!\^)-([12])\b", r"^-\1", text)
+    return " ".join(text.split())
 
 
 def convert(values, *, source_units: str, target_units: str, molecular_weight_g_mol: float | None = None, scale: float = 1.0):
@@ -22,7 +19,9 @@ def convert(values, *, source_units: str, target_units: str, molecular_weight_g_
     if su == tu or not source_units or not target_units:
         return a
 
-    kg_s = {"kg m^-2 s^-1", "kg m^(-2) s^(-1)", "kg/m2/s", "kg m-2 s-1"}
+    # GBBEPx writes the factors transposed ("kg s-1 m-2"); same quantity.
+    kg_s = {"kg m^-2 s^-1", "kg m^(-2) s^(-1)", "kg/m2/s", "kg m-2 s-1",
+            "kg s^-1 m^-2", "kg/s/m2"}
     kg_day = {"kg m^-2 day^-1", "kg/m2/day", "kg m-2 day-1"}
     molcm = {"molecules cm^-2 s^-1", "molecules/cm2/s", "molecule cm^-2 s^-1"}
 

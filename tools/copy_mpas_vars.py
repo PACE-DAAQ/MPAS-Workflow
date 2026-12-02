@@ -7,7 +7,8 @@ backgrounds.  Two groups of state can be carried across the cycle:
 
   chemistry (always)  prognostic GOCART2G scalars plus persistent HNO3;
   land (--include-land)  prognostic soil and snow state;
-  hydrometeors (--include-hydrometeors) cloud, rain, ice, snow and graupel.
+  hydrometeors (--include-hydrometeors) cloud, rain, ice, snow and graupel,
+                                        with cloud, rain and ice number.
 
 Land cycling matters when meteorology is re-initialised from analysis every
 cycle: without it the land surface cold-starts from the analysis each time and
@@ -25,13 +26,14 @@ init/restart stream, i.e. a Registry/streams change, not a change here.  So
 under sf_noahmp this recovers the soil column but not the canopy/snowpack
 state.
 
-Non-negativity (always on).  After the carry, every water-vapour,
-hydrometeor and chemistry/aerosol scalar in the destination IC is clipped at
-zero.  Interpolated external analyses and JEDI analyses both produce small
-negative mixing ratios, and a negative scalar entering the model physics can
-crash atmosphere_model (SIGSEGV in the first few time steps).  Clipped counts
-and the most negative value per variable are printed so the clipping is never
-silent.
+Lower bounds (always on).  After the carry, every hydrometeor, number
+concentration and chemistry/aerosol scalar in the destination IC is raised to
+at least zero, and water vapour to at least 1e-12 (exact zero can make the
+shortwave-radiation humidity path singular).  Interpolated external analyses
+and JEDI analyses both produce small negative mixing ratios, and a negative
+scalar entering the model physics can crash atmosphere_model (SIGSEGV in the
+first few time steps).  Raised counts and the minimum value per variable are
+printed so the bounding is never silent.
 
 Static and boundary fields (isltyp, ivgtyp, xland, tmn, vegfra, sst, xice,
 seaice, skintemp) are deliberately NOT carried: they belong to the target
@@ -104,10 +106,11 @@ land_vars = [
 
 # Thompson microphysics prognostic condensates. Water vapour is refreshed with
 # the meteorological analysis; these five hydrometeor species are carried to
-# avoid cold-starting cloud condensate at every six-hour cycle.
-# The cloud, rain and ice number concentrations travel with the condensates
-# (PACE-DAAQ/MPAS-Workflow#61): the cold IC has none, so carried condensate
-# would otherwise start with zero number.
+# avoid cold-starting cloud condensate at every six-hour cycle. The cloud, rain
+# and ice number concentrations travel with them: the cold IC has none, so
+# carried condensate would otherwise start with zero number and Thompson would
+# rebuild it from its lower limits (nc = 2 m-3, ni = nr = 1e-12).
+number_concentration_vars = ["ni", "nr", "nc"]
 hydrometeor_vars = ["qc", "qr", "qi", "qs", "qg", "ni", "nr", "nc"]
 
 optional_vars = []
@@ -116,50 +119,44 @@ if include_land:
 if include_hydrometeors:
     optional_vars += hydrometeor_vars
 
-# Scalars that must never be negative: water vapour, the hydrometeors, the
-# microphysics number concentrations, all prognostic chemistry/aerosol tracers
-# (persistent_hno3 is a tracer too) and the prescribed chemistry backgrounds.
-# Fields absent from the destination are skipped.
+# Lower bounds for scalars that must never be negative: water vapour, the
+# hydrometeors, the microphysics number concentrations, all prognostic
+# chemistry/aerosol tracers (persistent_hno3 is a tracer too) and the prescribed
+# chemistry backgrounds. persistent_hno3 is listed explicitly because
+# --reset-hno3 removes it from vars_to_copy, yet the cold IC's own value must
+# still be bounded. Fields absent from the destination are skipped.
 water_vapour_vars = ["qv"]
-number_concentration_vars = ["ni", "nr", "nc"]
 background_chemistry_vars = ["background_h2o2", "background_oh", "background_no3", "background_hno3"]
-# Water vapour is handled separately with a small positive floor. Exact zero
-# can make the shortwave-radiation humidity path singular on some columns.
-nonnegative_vars = list(dict.fromkeys(
+lower_bounds = dict.fromkeys(
     hydrometeor_vars + number_concentration_vars
-    + vars_to_copy + background_chemistry_vars))
+    + vars_to_copy + ["persistent_hno3"] + background_chemistry_vars, 0.0)
+# Water vapour gets a small positive floor rather than zero: exact zero can make
+# the shortwave-radiation humidity path singular on some columns. This is a
+# numerical guard, not a physical bound -- keep it positive.
+QV_FLOOR = 1.0e-12
+lower_bounds.update(dict.fromkeys(water_vapour_vars, QV_FLOOR))
 
 
-def clip_negative_scalars(dataset, names):
-    """Clip the named variables at zero in place; return {name: (count, most_negative)}."""
-    clipped = {}
-    for name in names:
+def apply_lower_bounds(dataset, bounds):
+    """Raise values below each variable's bound in place.
+
+    Returns {name: (count, minimum_before, bound)}. The bound is cast to the
+    variable's type before comparing, so values already raised to a float32
+    floor are not counted again on a second pass.
+    """
+    raised = {}
+    for name, bound in bounds.items():
         if name not in dataset.variables:
             continue
         variable = dataset.variables[name]
         values = variable[:]
-        negative = values < 0
-        count = int(np.ma.sum(negative))
+        typed_bound = np.asarray(bound, dtype=variable.dtype)
+        count = int(np.ma.sum(values < typed_bound))
         if count == 0:
             continue
-        clipped[name] = (count, float(np.ma.min(values)))
-        variable[:] = np.ma.maximum(values, 0)
-    return clipped
-
-
-def floor_water_vapour(dataset, floor=1.0e-12):
-    """Apply a strictly positive lower bound to qv; return count and minimum."""
-    if "qv" not in dataset.variables:
-        return None
-    variable = dataset.variables["qv"]
-    values = variable[:]
-    below = values < floor
-    count = int(np.ma.sum(below))
-    if count:
-        minimum = float(np.ma.min(values))
-        variable[:] = np.ma.maximum(values, floor)
-        return count, minimum, floor
-    return None
+        raised[name] = (count, float(np.ma.min(values)), bound)
+        variable[:] = np.ma.maximum(values, typed_bound)
+    return raised
 
 
 print(f"Opening source: {src_file}")
@@ -189,12 +186,20 @@ else:
     print("Land cycling disabled (pass --include-land to carry soil/snow state)")
 if include_hydrometeors:
     print(f"Hydrometeor cycling ENABLED: will also carry {hydrometeor_vars}")
-    # The staged GFS init files contain qc/qr but not always qi/qs/qg. These
-    # fields are registered MPAS scalars and are present in the prior forecast,
-    # so add missing variables to the cold IC before copying them. Merely
-    # treating them as optional would silently defeat "carry all hydrometeors".
+    # The staged GFS init files contain qc/qr but not always qi/qs/qg, and never
+    # ni/nr/nc. These fields are registered MPAS scalars and are present in the
+    # prior forecast, so add missing variables to the cold IC before copying
+    # them. Every species must exist in the source: carrying only some of them
+    # would silently defeat "carry all hydrometeors", so a gap is fatal and is
+    # checked before the destination is modified.
+    missing_hydrometeors = [name for name in hydrometeor_vars if name not in aux.variables]
+    if missing_hydrometeors:
+        raise KeyError(
+            "Requested hydrometeor carryover unavailable in "
+            f"{aux_file or src_file}: {missing_hydrometeors}"
+        )
     for name in hydrometeor_vars:
-        if name in dst.variables or name not in aux.variables:
+        if name in dst.variables:
             continue
         source_var = aux[name]
         missing_dims = [dim for dim in source_var.dimensions if dim not in dst.dimensions]
@@ -217,8 +222,8 @@ else:
 missing_src = [v for v in vars_to_copy if v not in (aux if v in aux_chemistry else src).variables]
 missing_dst = [v for v in vars_to_copy if v not in dst.variables]
 
-# Optional group: land fields remain non-fatal; requested hydrometeors are
-# created above when possible and any source-side absence is reported here.
+# Optional group: land fields remain non-fatal. Requested hydrometeors were
+# verified and, where needed, created above, so only land fields can be absent.
 opt_present = [v for v in optional_vars if v in aux.variables and v in dst.variables]
 opt_absent = [v for v in optional_vars if v not in opt_present]
 if opt_absent:
@@ -263,6 +268,10 @@ for v in vars_to_copy:
 opt_copied = 0
 for v in opt_present:
     if aux[v].shape != dst[v].shape:
+        if v in hydrometeor_vars:
+            raise ValueError(
+                f"Requested hydrometeor {v} shape {aux[v].shape} -> {dst[v].shape} differs"
+            )
         print(
             f"WARNING copy_mpas_vars: {v} shape {aux[v].shape} -> {dst[v].shape} "
             "differs; skipping rather than writing a mismatched field",
@@ -273,20 +282,15 @@ for v in opt_present:
     dst[v][:] = aux[v][:]
     opt_copied += 1
 
-floored_qv = floor_water_vapour(dst)
-clipped_scalars = clip_negative_scalars(dst, nonnegative_vars)
-if clipped_scalars:
-    total_clipped = sum(count for count, _ in clipped_scalars.values())
-    print(f"Non-negativity clip: set {total_clipped} negative values to zero in "
-          f"{len(clipped_scalars)} variables:")
-    for name, (count, most_negative) in clipped_scalars.items():
-        print(f"  clipped {name}: {count} values, most negative {most_negative:.4g}")
+raised_scalars = apply_lower_bounds(dst, lower_bounds)
+if raised_scalars:
+    total_raised = sum(count for count, _, _ in raised_scalars.values())
+    print(f"Scalar lower bounds: raised {total_raised} values in "
+          f"{len(raised_scalars)} variables:")
+    for name, (count, minimum, bound) in raised_scalars.items():
+        print(f"  raised {name}: {count} values below {bound:g}, minimum before {minimum:.4g}")
 else:
-    print("Non-negativity clip: no negative scalar values found")
-if floored_qv:
-    count, minimum, floor = floored_qv
-    print(f"Water-vapour floor: raised {count} qv values below {floor:.1e}; "
-          f"minimum before flooring {minimum:.4g}")
+    print("Scalar lower bounds: no values below their bounds")
 if aux_file:
     aux.close()
 src.close()

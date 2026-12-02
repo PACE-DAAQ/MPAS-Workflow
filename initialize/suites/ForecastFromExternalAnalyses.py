@@ -15,6 +15,7 @@ from initialize.applications.Members import Members
 from initialize.config.Config import Config
 
 from initialize.data.ExternalAnalyses import ExternalAnalyses
+from initialize.data.Emissions import Emissions
 from initialize.data.Model import Model
 from initialize.data.Observations import Observations
 from initialize.data.InvariantStream import InvariantStream
@@ -35,17 +36,18 @@ class ForecastFromExternalAnalyses(SuiteBase):
     meshes = self.c['model'].getMeshes()
 
     self.c['build'] = Build(conf, self.c['model'])
+    self.c['emissions'] = Emissions(conf, self.c['hpc'], meshes['Outer'])
     self.c['observations'] = Observations(conf, self.c['hpc'])
     self.c['members'] = Members(conf)
 
     self.c['externalanalyses'] = ExternalAnalyses(conf, self.c['hpc'], meshes, self.c['members'])
-    self.c['initic'] = InitIC(conf, self.c['hpc'], meshes, self.c['externalanalyses'], None,
+    self.c['initic'] = InitIC(conf, self.c['hpc'], meshes, self.c['externalanalyses'], self.c['emissions'],
                 self.c['workflow'])
 
     # Forecast object is only used to initialize parts of ExtendedForecast
     self.c['forecast'] = Forecast(conf, self.c['hpc'], meshes['Outer'], self.c['members'], self.c['model'], self.c['observations'],
                 self.c['workflow'], self.c['externalanalyses'],
-                self.c['externalanalyses'].outputs['state']['Outer'])
+                self.c['externalanalyses'].outputs['state']['Outer'], self.c['emissions'])
     self.c['extendedforecast'] = ExtendedForecast(conf, self.c['hpc'], self.c['members'], self.c['forecast'],
                 self.c['externalanalyses'], self.c['observations'],
                 self.c['externalanalyses'].outputs['state']['Outer'], 'external')
@@ -58,7 +60,7 @@ class ForecastFromExternalAnalyses(SuiteBase):
     # Per-lead-time external analyses, observations and chemistry ICs exist so
     # the extended forecast can be verified against analyses/obs valid at each
     # lead time. With no post-processing requested they are pure overhead, and
-    # the analysis ones cannot succeed: GetGFSAnalysisFromRDA/UngribExternalAnalysis
+    # the analysis ones cannot succeed: GetGFSAnalysisFromGDEX/UngribExternalAnalysis
     # fetch only the analysis at the cycle time, so ExternalAnalysisToMPAS-<N>hr
     # has no source for N > 0 and init_atmosphere aborts. Fall back to the
     # components' own default of [0] -- just the analysis time.
@@ -69,13 +71,20 @@ class ForecastFromExternalAnalyses(SuiteBase):
     # per-lead conversions that cannot succeed -- for the common case of a scenario
     # that leaves both defaults alone. Require post AND something actually
     # scheduled to verify.
-    verifies = bool(ef['post']) and (ef['meanTimes'] is not None or ef['ensTimes'] is not None)
+    verifies = bool(ef['post']) and (
+      ef['meanTimes'] is not None or
+      (ef['ensTimes'] is not None and self.c['members'].n > 1)
+    )
     icOffsets = ef['extLengths'] if verifies else [0]
 
     for k, c_ in self.c.items():
       if k in ['observations', 'initic', 'externalanalyses']:
         c_.export(icOffsets)
       elif k in ['extendedforecast']:
+        # Forecast.export is skipped in this suite. Gate extended forecasts
+        # directly, including runs with chemistry initialization disabled.
+        if self.c['emissions'].ready is not None:
+          c_.tf.addDependencies([self.c['emissions'].ready])
         c_.export(self.c['externalanalyses']['PrepareExternalAnalysisOuter'])
       elif k in ['forecast']:
         continue
@@ -104,3 +113,6 @@ class ForecastFromExternalAnalyses(SuiteBase):
       'initic',
       'observations',
     ]
+
+    if self.c['emissions'].ready is not None:
+      self.taskComponents.append('emissions')

@@ -7,6 +7,7 @@
  which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
 '''
 
+from pathlib import Path
 from initialize.config.Component import Component
 from initialize.config.Config import Config
 from initialize.config.Resource import Resource
@@ -36,7 +37,8 @@ class Emissions(Component):
     # workflow: create an experiment-local emission directory before Forecast
     'mode': ['prebuilt', str, ['prebuilt', 'workflow']],
 
-    # Workflow-native products: mesh, cams-anth, cams-biog, finn, ceds, gfas, qfed.
+    # Workflow-native products: mesh, cams-anth, cams-biog, finn, ceds, gfas, qfed,
+    # gbbepx.  Unlisted names are ignored rather than rejected.
     # The default remains mesh-only and is inactive unless mode=workflow.
     'prepare': [['mesh'], list],
 
@@ -80,6 +82,13 @@ class Emissions(Component):
     # FINN/GFAS/QFED members; 'prebuilt' uses Build.PRMAreaDir/File.
     'prm source': ['finn', str, ['finn', 'prebuilt']],
 
+    # Optional gocartMPAS PR #45 input. Explicit manifest preserves fallback provenance.
+    'prm source vegetation': [False, bool],
+    'prm vegetation config': ['', str],
+    'prm vegetation manifest': ['', str],
+    'prm vegetation fire size file': ['', str],
+    'prm vegetation file': ['prm_source_vegetation.nc', str],
+
     # Regional point assignment.  For regional MPAS meshes, reject fires too far
     # from any valid cell rather than dumping them onto a boundary cell.
     'finn reject outside': [False, bool],
@@ -87,13 +96,15 @@ class Emissions(Component):
     'finn max distance factor': [2.5, float],
 
     # Config-driven regular-grid inventories.  Source-specific details are
-    # intentionally kept in YAML; the Python engine is shared by CEDS/GFAS/QFED.
+    # intentionally kept in YAML; the engine is shared by CEDS/GFAS/QFED/GBBEPx.
     'ceds config': ['', str],
     'ceds weights file': ['', str],
     'gfas config': ['', str],
     'gfas weights file': ['', str],
     'qfed config': ['', str],
     'qfed weights file': ['', str],
+    'gbbepx config': ['', str],
+    'gbbepx weights file': ['', str],
     'regular chunk links': [2000000, int],
     'regular conservation tolerance': [5.0e-5, float],
 
@@ -119,6 +130,7 @@ class Emissions(Component):
     self._set('emissionsPrepareCeds', 'ceds' in prepare)
     self._set('emissionsPrepareGfas', 'gfas' in prepare)
     self._set('emissionsPrepareQfed', 'qfed' in prepare)
+    self._set('emissionsPrepareGbbepx', 'gbbepx' in prepare)
     self._set('emissionsCamsAnthConfig', self['cams anth config'])
     self._set('emissionsCamsBiogConfig', self['cams biog config'])
     self._set('emissionsCamsAnthWeightsFile', self['cams anth weights file'])
@@ -128,6 +140,19 @@ class Emissions(Component):
     self._set('emissionsMeshFile', self['mesh file'])
     self._set('emissionsFinnConfig', self['finn config'])
     self._set('emissionsPrmSource', self['prm source'])
+    self._set('emissionsPrmVegetation', self['prm source vegetation'])
+    self._set('emissionsPrmVegetationConfig', self['prm vegetation config'])
+    if self['prm source vegetation'] and self['prm vegetation config'] and self['mode'] != 'workflow':
+      raise ValueError('Automatic PRM preparation requires emissions mode workflow')
+    if self['prm vegetation config'] and self['prm vegetation manifest']:
+      raise ValueError('Choose PRM YAML config or legacy manifest, not both')
+    self._set('emissionsPrmVegetationManifest', self['prm vegetation manifest'])
+    self._set('emissionsPrmVegetationFireSize', self['prm vegetation fire size file'])
+    self._set('emissionsPrmVegetationFile', self['prm vegetation file'])
+    if self['prm source vegetation'] and (self['finn reject outside'] or self['finn interior only']):
+      raise ValueError('Source vegetation currently supports global nearest-cell mapping only')
+    if Path(self['prm vegetation file']).name != self['prm vegetation file']:
+      raise ValueError('prm vegetation file must be a basename')
     self._set('emissionsFinnRejectOutside', self['finn reject outside'])
     self._set('emissionsFinnInteriorOnly', self['finn interior only'])
     self._set('emissionsFinnMaxDistanceFactor', self['finn max distance factor'])
@@ -137,6 +162,8 @@ class Emissions(Component):
     self._set('emissionsGfasWeightsFile', self['gfas weights file'])
     self._set('emissionsQfedConfig', self['qfed config'])
     self._set('emissionsQfedWeightsFile', self['qfed weights file'])
+    self._set('emissionsGbbepxConfig', self['gbbepx config'])
+    self._set('emissionsGbbepxWeightsFile', self['gbbepx weights file'])
     self._set('emissionsRegularChunkLinks', self['regular chunk links'])
     self._set('emissionsRegularConservationTolerance', self['regular conservation tolerance'])
     self._set('emissionsReuseExisting', self['reuse existing'])

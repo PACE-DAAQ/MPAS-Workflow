@@ -55,18 +55,22 @@ set updateATMVarsFromCold = "$12"
 set ArgRestartInterval = "$13"
 if ( "$ArgRestartInterval" == "" ) set ArgRestartInterval = none
 
-# Explicit role protects central member 1 from ensemble-only inventory routing.
+# ArgEmissionRole: str, optional; "central" (default) or "ensemble". The explicit role
+# protects central member 1 from ensemble-only inventory routing.
 set ArgEmissionRole = "$14"
 if ( "$ArgEmissionRole" == "" ) set ArgEmissionRole = central
-# Optional time-varying SST/xice file and its MPAS stream interval. An empty
-# file preserves the legacy per-cycle external-analysis update.
-set ArgSurfaceUpdateFile = "$15"
-set ArgSurfaceInputInterval = "$16"
-if ( "$ArgSurfaceInputInterval" == "" ) set ArgSurfaceInputInterval = 24:00:00
 if ( "$ArgEmissionRole" != "central" && "$ArgEmissionRole" != "ensemble" ) then
   echo "ERROR: invalid emission role $ArgEmissionRole"
   exit 1
 endif
+
+# ArgSurfaceUpdateFile: str, optional time-varying surface (sst, xice) file, read through
+# the surface stream every ArgSurfaceInputInterval when ArgUpdateSea is True. Empty keeps
+# the per-cycle external-analysis surface fields (initial_only).
+set ArgSurfaceUpdateFile = "$15"
+# ArgSurfaceInputInterval: str, MPAS input_interval for ArgSurfaceUpdateFile
+set ArgSurfaceInputInterval = "$16"
+if ( "$ArgSurfaceInputInterval" == "" ) set ArgSurfaceInputInterval = 24:00:00
 
 ## arg checks
 set test = `echo $ArgMember | grep '^[0-9]*$'`
@@ -89,7 +93,6 @@ source config/auto/externalanalyses.csh
 source config/auto/members.csh
 source config/auto/model.csh
 if ( -e config/auto/ensembleforecast.csh ) source config/auto/ensembleforecast.csh
-if ( -e config/auto/emissions.csh ) source config/auto/emissions.csh
 source config/auto/invariantstream.csh
 source config/auto/workflow.csh
 # Guarded because only suites that construct an Emissions component generate this file;
@@ -281,8 +284,15 @@ foreach opticsFile ( ${requiredOptics} )
 end
 ln -sfv ${OpticsDir}/* .
 
-# Link PRM (plume rise model) static AREA input (always used by the forecast template)
-ln -sfv ${PRMAreaDir}/* .
+# Link PRM (plume rise model) static AREA input (always used by the forecast template).
+# In workflow-native mode PrepareEmissions has already merged the prebuilt PRM files into
+# the same experiment-local directory as the emissions, and the block above points both
+# EmissionDir and PRMAreaDir at it -- so the emission glob has already linked them and
+# repeating the glob only re-links the same files. Guard rather than drop the line: in
+# prebuilt mode the two remain distinct (Build.EmissionDir vs Build.PRMAreaDir).
+if ( "${PRMAreaDir}" != "${EmissionDir}" ) then
+  ln -sfv ${PRMAreaDir}/* .
+endif
 
 
 ## link stream_list configs
@@ -376,18 +386,16 @@ set localSeaUpdateFile = x${meshRatio}.${nCells}.sfc_update.nc
 sed -i 's@{{surfaceUpdateFile}}@'${localSeaUpdateFile}'@' ${StreamsFile}
 
 if ("${ArgUpdateSea}" == True) then
-  # Prefer the explicit time-varying surface file. This is the production path
-  # for the Jul-Aug 2024 cycling experiments and allows MPAS to read daily SST
-  # and sea ice during forecasts longer than one input interval.
-  if ( "${ArgSurfaceUpdateFile}" != "" ) then
-    if ( ! -e "${ArgSurfaceUpdateFile}" ) then
-      echo "$0 (ERROR): surface update file not found (${ArgSurfaceUpdateFile})" > ./FAIL
-      exit 1
-    endif
-    ln -sfv ${ArgSurfaceUpdateFile} ./${localSeaUpdateFile}
-    set surfaceInputInterval = ${ArgSurfaceInputInterval}
-  else
-  ## Legacy per-cycle sea/ocean surface file from the external analysis.
+if ( "${ArgSurfaceUpdateFile}" != "" ) then
+  ## time-varying surface file (e.g. daily sst/xice over the campaign window)
+  if ( ! -e "${ArgSurfaceUpdateFile}" ) then
+    echo "$0 (ERROR): surface update file not found (${ArgSurfaceUpdateFile})" >> ./FAIL
+    exit 1
+  endif
+  ln -sfv ${ArgSurfaceUpdateFile} ./${localSeaUpdateFile}
+  set surfaceInputInterval = ${ArgSurfaceInputInterval}
+else
+  ## sea/ocean surface files
   # TODO: move sea directory configuration to yamls
   setenv seaMaxMembers 20
   set EADir = ${ExperimentDirectory}/`echo "${ExternalAnalysesDirOuter}" \
@@ -463,9 +471,9 @@ if ("${ArgUpdateSea}" == True) then
       exit 1
     endif
   endif
-  set surfaceInputInterval = initial_only
-  endif
 
+  set surfaceInputInterval = initial_only
+endif
   # determine sea-update precision
   ncdump -h ${localSeaUpdateFile} | grep sst | grep double
   if ($status == 0) then
@@ -499,10 +507,10 @@ set configDODACycling = `echo "$ArgDACycling" | sed 's/\(.*\)/\L\1/'` # converts
 sed -i 's@configDODACycling@'${configDODACycling}'@' $NamelistFile
 # Keep the namelist SST switch consistent with the surface stream: true only when a
 # time-varying surface file is read (ArgUpdateSea True with ArgSurfaceUpdateFile),
-# false otherwise, whatever the template says. The template sets
-# config_sst_update = true; with ArgUpdateSea False the surface stream interval is
-# 'none', and physics_run_init then aborts in mpas_set_timeInterval (list-directed
-# read of 'none'), e.g. every ColdForecast. (2026-10-30)
+# false otherwise, whatever the template says. A template that sets
+# config_sst_update = true while the surface stream input_interval is 'none'
+# (ArgUpdateSea False, e.g. ColdForecast) makes physics_run_init abort in
+# mpas_set_timeInterval while parsing 'none' as an alarm interval.
 if ("${ArgUpdateSea}" == True && "${ArgSurfaceUpdateFile}" != "") then
   sed -i 's@config_sst_update *=.*@config_sst_update          = true@' $NamelistFile
 else
@@ -561,6 +569,37 @@ if ( $?selectedDustFactor ) then
   endif
 endif
 
+
+# Opt-in only: old model executables never see the new namelist key/stream.
+if ( $?emissionsPrmVegetation ) then
+  if ( "$emissionsPrmVegetation" == "True" ) then
+    if ( "$doBburnPrm" != "True" ) then
+      echo "ERROR: source vegetation requires plume rise" > ./FAIL
+      exit 1
+    endif
+    set sourceVegetationInput = "${PRMAreaDir}/${emissionsPrmVegetationFile}"
+    if ( $?emissionsPrmVegetationConfig ) then
+      if ( "$emissionsPrmVegetationConfig" != "" ) then
+        set sourceVegetationInput = "${PRMAreaDir}/prm_support/vegetation.nc"
+        if ( ! -f "${PRMAreaDir}/prm_support/validated.json" || ! -f "${PRMAreaDir}/prm_support/fire_size.nc" ) then
+          echo "ERROR: prepared PRM support package is missing" > ./FAIL
+          exit 1
+        endif
+        ln -sf "${PRMAreaDir}/prm_support/fire_size.nc" "$prmAreaFile"
+        if ( $status != 0 ) exit 1
+      endif
+    endif
+    ( source ${mainScriptDir}/config/environmentEmissions.csh >& /dev/null ; \
+      python3 ${mainScriptDir}/tools/configure_prm_source_vegetation.py \
+      --input "$sourceVegetationInput" --fire-size "$prmAreaFile" \
+      --namelist "$NamelistFile" --streams "$StreamsFile" --ncells "$nCells" --mesh "$localInvariantFieldsFile" \
+      --start "$StartDate" --hours "$self_FCLengthHR" )
+    if ( $status != 0 ) then
+      echo "ERROR: invalid PRM source vegetation input" > ./FAIL
+      exit 1
+    endif
+  endif
+endif
 
 ## When plume rise is enabled, confirm the staged PRM file really provides the four
 ## prm_lowbc_* fields. MPAS_streamAddField ignores variables it cannot find, so a
@@ -637,24 +676,13 @@ if ("${updateATMVarsFromCold}" == True) then
   if ( $?carryPersistentHno3 ) then
     if ( "$carryPersistentHno3" == "False" ) set carryFlags = ($carryFlags --reset-hno3)
   endif
-  # Persistent HNO3 and land are not analysis variables. Carry requested
-  # fields from the matching prior forecast even if JEDI omits them from its
-  # output. The auxiliary file contains GOCART cycling fields, so never apply
-  # this path to a non-GOCART physics suite merely because the model defaults
-  # define the carry switches.
-  set useAuxCarry = False
+  # Non-analysis chemistry, persistent HNO3, land and hydrometeors are not JEDI
+  # analysis variables, so in a GOCART2G DA cycle take them from the matching
+  # prior forecast (the background the DA started from) rather than from the
+  # analysis or recentered IC. The carry switches only decide which of HNO3,
+  # land and hydrometeors are carried, not where they come from. The auxiliary
+  # file holds GOCART cycling fields, so non-GOCART suites never use it.
   if ( "$PhysicsSuite" == "MPAS-GOCART2G" && "$ArgDACycling" == "True" ) then
-    if ( $?carryLandState ) then
-      if ( "$carryLandState" == "True" ) set useAuxCarry = True
-    endif
-    if ( $?carryPersistentHno3 ) then
-      if ( "$carryPersistentHno3" == "True" ) set useAuxCarry = True
-    endif
-    if ( $?carryHydrometeors ) then
-      if ( "$carryHydrometeors" == "True" ) set useAuxCarry = True
-    endif
-  endif
-  if ( "$useAuxCarry" == "True" ) then
     if ( "$ArgEmissionRole" == "ensemble" ) then
       set auxDir = "$prevCyclingEnsFCDirs[$ArgMember]"
     else
@@ -666,6 +694,8 @@ if ("${updateATMVarsFromCold}" == True) then
   # forecast environment intentionally has no Python netCDF4 package, while
   # environmentNPL.csh supplies the supported NumPy/netCDF4 stack. A child csh
   # prevents the conda modules and libraries from leaking into atmosphere_model.
+  # The child cds to mainScriptDir to source the environment, so the IC paths
+  # must be absolute (icFile is relative to this forecast's work directory).
   csh -f -c "cd ${mainScriptDir}; source config/environmentNPL.csh; python3 tools/copy_mpas_vars.py $carryFlags ${cwd}/${icFile}_tmp ${cwd}/${icFile}"
   # copy_mpas_vars.py fails fast when a cycling-state variable is missing. tcsh
   # does not abort on a non-zero child, so without this check the guard becomes a
