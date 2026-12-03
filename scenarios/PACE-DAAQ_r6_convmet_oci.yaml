@@ -50,7 +50,7 @@ forecast:
       PEPerNode: 128
 build:
   bundle compiler used: gnu-cray
-  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5pm_20261028/build   # r5 bundle + ufo InsituPM GOCART (8c40efce, a217f08e); oops/saber/vader/mpas-jedi/crtm identical to mpas_bundle_r5_20261027
+  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5pm_20261028/build   # r5 bundle + ufo InsituPM GOCART (8c40efce, a217f08e); oops/saber/vader/mpas-jedi/crtm identical to mpas_bundle_r5_20261027; AOD analysis bit-identical to it (2024-08-01 00Z, checked 2026-12-03)
   forecast directory: /glade/derecho/scratch/syha/model-exe-r6-firesize-soaguard   # r5 final aopfm + PRM fire-size factor + SOA guard (built 2026-12-02)
   init directory: /glade/campaign/ncar/nmmm0081/production_2024/code/gocartMPAS-init-build
   gocart emission directory: /glade/derecho/scratch/syha/Emissions_qfedlt/60km
