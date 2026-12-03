@@ -65,7 +65,7 @@ initic:
   # built (14 of 31 daily files exist), so August uses the 2019-09 mean. Each
   # August ChemIC's provenance JSON records the substitution explicitly.
   chemistry mode: prebuilt
-  chemistry prebuilt directory: /glade/derecho/scratch/syha/pace_cycling_2024/ChemIC/{{thisValidDate}}
+  chemistry prebuilt directory: /glade/campaign/ncar/nmmm0081/production_2024/ChemIC/{{thisValidDate}}
 
 build:
   # The campaign's fire products cover 1 Jul - 30 Sep 2024, and their filenames say

@@ -366,7 +366,7 @@ rm -f ./FAIL
 if ( $?onlineEmissionFactors ) then
   if ( "$onlineEmissionFactors" == "True" ) then
     if ( ! $?nEnsFCMembers ) set nEnsFCMembers = 0
-    python3 ${mainScriptDir}/tools/emission_members.py --table "$emissionMemberTable" --count $nEnsFCMembers --role $ArgEmissionRole --member $ArgMember --dust $dustEmissionFactor --seasalt $seasaltEmissionFactor --csh emission_member.csh
+    python3 ${mainScriptDir}/tools/emission_members.py --table "$emissionMemberTable" --count $nEnsFCMembers --role $ArgEmissionRole --member $ArgMember --dust $dustEmissionFactor --seasalt $seasaltEmissionFactor --fire $fireEmissionFactor --csh emission_member.csh
     if ( $status != 0 ) then
       echo "ERROR: invalid emission member configuration" > ./FAIL
       exit 1
@@ -560,7 +560,9 @@ set prmFRP   = `echo "${doFrp}" | tr '[A-Z]' '[a-z]'`
 sed -i 's@PRMbburnFlag@'${prmBburn}'@' $NamelistFile
 sed -i 's@PRMfrpFlag@'${prmFRP}'@' $NamelistFile
 if ( $?selectedDustFactor ) then
-  python3 ${mainScriptDir}/tools/emission_members.py --dust $selectedDustFactor --seasalt $selectedSeasaltFactor --namelist $NamelistFile
+  set maringFlag = False
+  if ( $?dustMaringCorrection ) set maringFlag = "$dustMaringCorrection"
+  python3 ${mainScriptDir}/tools/emission_members.py --dust $selectedDustFactor --seasalt $selectedSeasaltFactor --fire $selectedFireFactor --maring $maringFlag --namelist $NamelistFile
   if ( $status != 0 ) then
     echo "ERROR: emission-factor namelist generation failed" > ./FAIL
     exit 1

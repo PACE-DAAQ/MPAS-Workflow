@@ -1,0 +1,198 @@
+# ROUND FIVE layer-mass test: identical to r5_qfed_ctl except the model executable,
+# model-exe-r5-drydelp = r5 model 9665aa86 + GOCART2G delp = rho_d*g*dz (commit 6a426042).
+# Every GOCART2G flux <-> mixing-ratio conversion then uses the dry-air layer mass that
+# MPAS tracers are defined against (emissions were ~qv of the emission layer short).
+# Run Jul 21-31 (cylc stop point 20240731T1800Z) and compare against r5_qfed_ctl.
+# ROUND FIVE (control, no AOD assimilated). Bug-fixed MPAS-GOCART2G-JEDI with the v2.2.1 optics LUT.
+# Changes relative to r4, and nothing else:
+#   1. UFO CRTM aerosol layer mass dp/[g(1+qv)] instead of dp/[g(1+qv/eps)]
+#      (bundle /glade/derecho/scratch/syha/mpas_bundle_r5_20261027/build   # built 2026-10-27: ufo r5/aerosol-drymass 30ded394 + MPAS 9665aa86, ufo r5/aerosol-drymass 30ded394)
+#   2. GOCART2G optics use native dry-air mass rho_d*dz (PR 46 applied onto
+#      the r4 production model dc4cd8bd; model commit 9665aa86)
+#   3. v2.2.1 optics look-up tables for both the model and the CRTM operator
+# Carried over unchanged: 30 km OCI thinning, 20 km HARP2/SPEXone thinning,
+# lat 70S-70N, dust 0.75, seasalt 2.0, hybrid 0.8/0.2, loc 1200 km/30 km,
+# AERONET L2.0 monitor-only, QFED emissions, daily SST update.
+# Cycling 2024-07-21 00 UTC to 2024-08-31 18 UTC.
+experiment:
+  name: r5_qfed_ctl_drydelp
+externalanalyses:
+  resource: GFS.PANDAC
+  resources:
+    GFS:
+      PANDAC:
+        60km:
+          directory: /glade/derecho/scratch/syha/ExternalAnalyses_shared/60km
+firstbackground:
+  resource: PANDAC.GFS
+  resources:
+    PANDAC:
+      GFS:
+        60km:
+          directory: /glade/derecho/scratch/syha/pace_cycling_2024/ctl_2024072018_pm10   # CTL 2024-07-20 18Z forecast (scheme 1 x2.0 lineage), carries totPM10
+forecast:
+  IAU: false
+  updateATMVarsFromCold: true
+  updateSea: true   # daily SST/xice update (design requirement, activated 2026-09-26)
+  surfaceUpdateFile: /glade/campaign/ncar/nmmm0081/production_2024/fixed/x1.163842.sfc_update.daily.jul-sep2024.qc.nc
+  surfaceInputInterval: '24:00:00'
+  post: []
+  job:
+    defaults:
+      baseSeconds: 180    # 6-h forecast: 180 + 50 s per hour x 6 = 8 min (r5 measured max 5.35 min over 5 suites, 2026-10-27)
+      secondsPerForecastHR: 50
+      retry: 2*PT2M
+    60km:
+      baseSeconds: 180    # 6-h forecast: 180 + 50 s per hour x 6 = 8 min (r5 measured max 5.35 min over 5 suites, 2026-10-27)
+      secondsPerForecastHR: 50
+      nodes: 2
+      PEPerNode: 128
+build:
+  bundle compiler used: gnu-cray
+  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5_20261027/build   # built 2026-10-27: ufo r5/aerosol-drymass 30ded394 + MPAS 9665aa86
+  forecast directory: /glade/campaign/mmm/parc/syha/Project/PACE/pandac/codex/model-exe-r5-drydelp
+  init directory: /glade/campaign/ncar/nmmm0081/production_2024/code/gocartMPAS-init-build
+  gocart emission directory: /glade/derecho/scratch/syha/Emissions_qfedlt/60km
+  gocart background lut directory: /glade/campaign/ncar/nmmm0081/input/initialization/gocart2g_bkg
+  gocart optics directory: /glade/work/syha/PACE/optics-tests/v221-20261025/model-cdf5-tables-20261026-1242
+  prm area directory: /glade/campaign/ncar/nmmm0081/input/Emissions/PRM
+  prm area file: FINNv2.5.1_modvrs_nrt_MOZART_{{year}}_{{grid}}.static_daily_jul01-sep30.nc
+  emission period: 20240701-20240930
+  forecast environment script: /glade/campaign/ncar/nmmm0081/production_2024/workflow/forecast_environment.csh
+hpc:
+  CriticalAccount: NMMM0081
+  CriticalQueue: main
+  CriticalPriority: premium
+  NonCriticalAccount: NMMM0081
+  NonCriticalQueue: main
+  NonCriticalPriority: premium
+  SingleProcAccount: NMMM0081
+  SingleProcQueue: casper@casper-pbs
+members:
+  n: 1
+ensembleforecast:
+  execute: false
+model:
+  outerMesh: 60km
+  innerMesh: 60km
+  ensembleMesh: 60km
+  streams variant: cntl
+  biob emissions: qfed
+  anth emissions: cams
+  biog emissions: cams
+  do bburn prm: true
+  do frp: false
+  carry persistent hno3: true
+  carry land state: true
+  carry hydrometeors: true
+  online emission factors: true
+  dust emission factor: 0.75
+  seasalt emission factor: 2.0
+  # v2.2.1 optics tables (see OPTICS_FILES)
+  optics bc: optics_BC.v2.2.1.legacy.nc4
+  optics bc rrtmg: opticsBands_BC.v2.2.1.legacy.RRTMG.nc4
+  optics oc: optics_OC.v2.2.1.legacy.nc4
+  optics oc rrtmg: opticsBands_OC.v2.2.1.legacy.RRTMG.nc4
+  optics brc: optics_BR.v2.2.1.legacy.nc4
+  optics brc rrtmg: opticsBands_BR.v2.2.1.legacy.RRTMG.nc4
+  optics du: optics_DU.v2.2.1.legacy.nc4
+  optics du rrtmg: opticsBands_DU.v2.2.1.legacy.RRTMG.nc4
+  optics ss: optics_SS.v2.2.1.legacy.nc4
+  optics ss rrtmg: opticsBands_SS.v2.2.1.legacy.RRTMG.nc4
+  optics su: optics_SU.v2.2.1.legacy.nc4
+  optics su rrtmg: opticsBands_SU.v2.2.1.legacy.RRTMG.nc4
+  optics ni: optics_NI.v2.2.1.legacy.nc4
+  optics ni rrtmg: opticsBands_NI.v2.2.1.legacy.RRTMG.nc4
+  GraphInfoDir: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/pandac/MPAS_GRAPH
+  MPThompsonTablesDir: /glade/campaign/ncar/nmmm0081/input/mpas/MPThompsonTables
+  resources:
+    60km:
+      LSM: sf_noah
+observations:
+  resource: PANDACArchive
+  CRTMTABLES: /glade/work/syha/PACE/crtm_coeffs_r5_v221/
+  resources:
+    PANDACArchive:
+      IODADirectory:
+        da:
+          openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
+        hofx:
+          openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
+variational:
+  DAType: 3dhybrid
+  ensembleCovarianceWeight: 0.8
+  staticCovarianceWeight: 0.2
+  nInnerIterations:
+  - 60
+  aodChannel: 4
+  aodAerosolOption: aerosols_gocart2g_mpas
+  observers:
+  - aeronet_l20_aod
+  monitors:
+  - aeronet_l20_aod
+  radianceThinningDistance: 30.0
+  job:
+    60km:
+      60km:
+        3dhybrid:
+          nodes: 4
+          PEPerNode: 64   # 256 tasks total: local BUMP files are for 256 tasks; 2x128 OOM'd with the 60-member pool (Jul 21 test)
+          memory: 235GB
+          baseSeconds: 60    # 11 min total: r5 ctl measured max 6.80 min (n=5); ctl assimilates no AOD
+          secondsPerEnVarMember: 10
+  covariance:
+    60km:
+      bumpCovDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_augsep2024/nicas   # Aug-Sep 2024 NMC B (f48-f24, 31 pairs, du075/ss200 run); QFED f24-f12 B pending in bump/60km_augsep2024_qfed
+      bumpCovStdDevFile: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_augsep2024/hdiag_var/merge/mpas.stddev.nc
+      bumpCovVBalDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_augsep2024/v_bal
+  ensemble:
+    forecasts:
+      resource: COMMONB.PROD
+      COMMONB:
+        PROD:
+          60km:
+            maxMembers: 60
+            directory0: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/prod/pooled_{{prevDateTime}}'
+            filePrefix: mpasout
+            memberPrefix: mem
+            memberNDigits: 3
+            forecastDateOffsetHR: -6   # pools keyed by VALID time; PrepJEDI offset = window(6h) + this = 0
+    localization:
+      60km:
+        bumpLocPrefix: bumploc_1200km30km
+        bumpLocDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km/localization/loc_1200km30km
+  post: []
+extendedforecast:
+  # 5-day forecasts from every 00 UTC hybrid analysis (production verification: AERONET AOD, OpenAQ PM2.5/PM10)
+  execute: false   # deferred: enable after the cycling (5-day forecasts from every 00 UTC analysis)
+  meanTimes:   # 120-h extended forecasts OFF (2026-09-27); set back to 'T00, T12' to re-enable
+  ensTimes: None
+  lengthHR: 120
+  outIntervalHR: 6
+  DACycling: true
+  updateATMVarsFromCold: false
+  updateSea: true
+  surfaceUpdateFile: /glade/campaign/ncar/nmmm0081/production_2024/fixed/x1.163842.sfc_update.daily.jul-sep2024.qc.nc
+  surfaceInputInterval: '24:00:00'
+  post: []   # no extended forecast in the cycling run; set back to [hofx] for the 5-day forecast rerun (execute: true)
+  job:
+    60km:
+      baseSeconds: 180    # 6-h forecast: 180 + 50 s per hour x 6 = 8 min (r5 measured max 5.35 min over 5 suites, 2026-10-27)
+      secondsPerForecastHR: 50
+      nodes: 2
+      PEPerNode: 128
+hofx:
+  observers:
+  - aeronet_l20_aod
+  - oci_uaa_pace_aod
+  - oci_uaa_pace_aod_multiwl_raw_r4   # r5: spectral bias read at 354/550/870
+workflow:
+  first cycle point: 20240720T18
+  final cycle point: 20240831T18
+  max active cycle points: 3
+emissions:
+  mode: prebuilt
+  prm source: finn
+initic:
+  chemistry mode: prebuilt
+  chemistry prebuilt directory: /glade/campaign/ncar/nmmm0081/production_2024/ChemIC/{{thisValidDate}}

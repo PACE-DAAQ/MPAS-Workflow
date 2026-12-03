@@ -1,0 +1,103 @@
+# r5 spin-up stage 1 as a 6-h FREE chain (2026-10-30, user: 'We can go for 6-hourly'): replaces the single 336-h
+# ExtendedForecast job (r5_spinup_free_jul01_15, queued 6+ h at 4 nodes / 3 h). Cold start Jul 1 00Z from the GFS
+# analysis, then 56 six-hour forecasts each warm-started from the previous mpasout (da_state: full prognostic state,
+# all GOCART2G species, persistent HNO3, land, hydrometeors incl. ni/nr/nc) with NO meteorological refresh. 2-node,
+# 8-min jobs backfill in minutes. Not bit-identical to one continuous integration (physics tendencies restart each
+# segment), but identical in kind to every cycling forecast in the system. Output: CyclingFC/<cycle>/mpasout.<+6h>.nc;
+# the Jul 15 00Z state is CyclingFC/2024071418/mpasout.2024-07-15_00.00.00.nc.
+suite: ForecastOnlyCycle
+experiment:
+  name: r5_spinup_chain_jul01_15
+workflow:
+  first cycle point: 20240701T00   # cold start from the GFS analysis (ColdForecast)
+  final cycle point: 20240714T18   # its 6-h forecast writes the Jul 15 00Z state that seeds the NMC stream and the ensemble
+  max active cycle points: 4
+externalanalyses:
+  resource: GFS.RDA   # archive has no Jul 1-14 init files; per-cycle fetch runs off the critical path
+firstbackground:
+  resource: ForecastFromAnalysis   # ColdForecast from the external analysis at the first cycle
+forecast:
+  updateATMVarsFromCold: false   # FREE chain: every 6-h segment warm-starts from its own previous mpasout (met + chemistry + land)
+  post: []
+  updateSea: true
+  surfaceUpdateFile: /glade/campaign/ncar/nmmm0081/production_2024/fixed/x1.163842.sfc_update.daily.jul-sep2024.qc.nc
+  surfaceInputInterval: '24:00:00'
+  job:
+    defaults:
+      baseSeconds: 180    # 6-h forecast: 180 + 50 s per hour x 6 = 8 min (r5 measured max 5.35 min)
+      secondsPerForecastHR: 50
+      retry: 2*PT2M
+    60km:
+      baseSeconds: 180
+      secondsPerForecastHR: 50
+      nodes: 2
+      PEPerNode: 128
+members:
+  n: 1
+observations:
+  resource: PANDACArchive
+model:
+  outerMesh: 60km
+  innerMesh: 60km
+  ensembleMesh: 60km
+  streams variant: cntl
+  biob emissions: qfed
+  anth emissions: cams
+  biog emissions: cams
+  do bburn prm: true
+  do frp: false
+  carry persistent hno3: true
+  carry land state: true
+  carry hydrometeors: true
+  online emission factors: true
+  dust emission factor: 1.0   # Ch_DU = 0.65 x 1.0 = 0.65
+  seasalt emission factor: 2.0
+  fire emission factor: 2.0   # open biomass burning x2
+  dust maring correction: true   # Maring et al. (2003) settling correction, gocartMPAS 9c0b8f21 (2026-10-29)
+  # v2.2.1 optics tables (see OPTICS_FILES)
+  optics bc: optics_BC.v2.2.1.legacy.nc4
+  optics bc rrtmg: opticsBands_BC.v2.2.1.legacy.RRTMG.nc4
+  optics oc: optics_OC.v2.2.1.legacy.nc4
+  optics oc rrtmg: opticsBands_OC.v2.2.1.legacy.RRTMG.nc4
+  optics brc: optics_BR.v2.2.1.legacy.nc4
+  optics brc rrtmg: opticsBands_BR.v2.2.1.legacy.RRTMG.nc4
+  optics du: optics_DU.v2.2.1.legacy.nc4
+  optics du rrtmg: opticsBands_DU.v2.2.1.legacy.RRTMG.nc4
+  optics ss: optics_SS.v2.2.1.legacy.nc4
+  optics ss rrtmg: opticsBands_SS.v2.2.1.legacy.RRTMG.nc4
+  optics su: optics_SU.v2.2.1.legacy.nc4
+  optics su rrtmg: opticsBands_SU.v2.2.1.legacy.RRTMG.nc4
+  optics ni: optics_NI.v2.2.1.legacy.nc4
+  optics ni rrtmg: opticsBands_NI.v2.2.1.legacy.RRTMG.nc4
+  GraphInfoDir: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/pandac/MPAS_GRAPH
+  MPThompsonTablesDir: /glade/campaign/ncar/nmmm0081/input/mpas/MPThompsonTables
+  resources:
+    60km:
+      LSM: sf_noah
+emissions:
+  mode: prebuilt
+  prm source: finn
+build:
+  bundle compiler used: gnu-cray
+  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5_20261027/build   # built 2026-10-27: ufo r5/aerosol-drymass 30ded394 + MPAS 9665aa86
+  forecast directory: /glade/campaign/mmm/parc/syha/Project/PACE/pandac/codex/model-exe-r5-final-re-aopfm
+  init directory: /glade/campaign/ncar/nmmm0081/production_2024/code/gocartMPAS-init-build
+  gocart emission directory: /glade/derecho/scratch/syha/Emissions_qfedlt/60km
+  gocart background lut directory: /glade/campaign/ncar/nmmm0081/input/initialization/gocart2g_bkg
+  gocart optics directory: /glade/work/syha/PACE/optics-tests/v221-20261025/model-cdf5-tables-20261026-1242
+  prm area directory: /glade/campaign/ncar/nmmm0081/input/Emissions/PRM
+  prm area file: FINNv2.5.1_modvrs_nrt_MOZART_{{year}}_{{grid}}.static_daily_jul01-sep30.nc
+  emission period: 20240701-20240930
+  forecast environment script: /glade/campaign/ncar/nmmm0081/production_2024/workflow/forecast_environment.csh
+initic:
+  chemistry mode: prebuilt
+  chemistry prebuilt directory: /glade/campaign/ncar/nmmm0081/production_2024/ChemIC/{{thisValidDate}}
+hpc:
+  CriticalAccount: NMMM0081
+  CriticalQueue: main
+  CriticalPriority: premium
+  NonCriticalAccount: NMMM0081
+  NonCriticalQueue: main
+  NonCriticalPriority: premium
+  SingleProcAccount: NMMM0081
+  SingleProcQueue: casper@casper-pbs

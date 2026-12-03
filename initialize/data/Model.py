@@ -111,6 +111,14 @@ class Model(Component):
     'online emission factors': [False, bool],
     'dust emission factor': [1.0, float],
     'seasalt emission factor': [1.0, float],
+    # open biomass burning multiplier -> config_gocart2G_fire_emission_factor
+    # (BC, OC, BrC, SO2, NH3, biomass SOA precursor; surface and plume-injected).
+    # 1.0 leaves the namelist untouched.
+    'fire emission factor': [1.0, float],
+    # Maring et al. (2003) upward-velocity correction to dust settling
+    # -> config_gocart2G_dust_maring = true (needs gocartMPAS 9c0b8f21 or later).
+    # False leaves the namelist untouched.
+    'dust maring correction': [False, bool],
     'emission member table': ['', str],
 
     ## GOCART2G aerosol optics files
@@ -218,6 +226,7 @@ class Model(Component):
     from tools.emission_members import factor
     factor(self['dust emission factor'])
     factor(self['seasalt emission factor'])
+    factor(self['fire emission factor'])
     if self['emission member table'] and not self['online emission factors']:
       raise ValueError('emission member table requires online emission factors: true')
 

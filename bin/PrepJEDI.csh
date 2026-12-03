@@ -571,6 +571,18 @@ end
 ## model and analysis variables
 set AnalysisVariables = ($StandardAnalysisVariables)
 set StateVariables = ($StandardStateVariables)
+# r6 conv-met tests (2026-11-13): analysisAerosols = False removes the aerosol species from the analysis variables;
+# they remain state variables, so the forecast still carries them and the observation operators still see them.
+if ( $?analysisAerosols ) then
+  if ( "$analysisAerosols" == "False" || "$analysisAerosols" == "false" ) then
+    set AnalysisVariables = ()
+    foreach v ($StandardAnalysisVariables)
+      echo $v | grep -q '^mass_fraction_of_'
+      if ( $status != 0 ) set AnalysisVariables = ($AnalysisVariables $v)
+    end
+    echo "analysisAerosols = False: analysis variables = $AnalysisVariables"
+  endif
+endif
 
 # if any CRTM yaml section includes the *cloudyCRTMObsOperator alias, then hydrometeors
 # must be included in both the Analysis and State variables
@@ -652,6 +664,13 @@ EOF
 cat >>! ${thisSEDF} << EOF
 ${indent}- <<: *iterationConfig\
 EOF
+
+  if ( $iOuter == 1 ) then
+cat >>! ${thisSEDF} << EOF
+${indent}  diagnostics:\
+${indent}    departures: ombg\
+EOF
+  endif
 
   if ( $iOuter < $nOuterIterations ) then
     set nn = $nn\\
