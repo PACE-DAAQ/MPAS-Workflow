@@ -10,6 +10,8 @@
 #     Provisional: the ensemble design (perturbing fire injection height) is still being studied.
 # Cycling 2024-07-21 00Z to 2024-08-31 18Z. Generate from this branch with MPASWF_NO_SUBMIT=1, run
 # tools/check_suite_independence.py on the staged suite, then install/play by hand.
+# 2026-12-03: OpenAQ surface PM2.5 assimilated jointly (observer openaq_pm25_gocart_r6) and the bundle switched to
+# mpas_bundle_r5pm_20261028, the r5 bundle plus the InsituPM GOCART operator.
 # r6_convmet_oci: conv obs + OCI 550 nm, full analysis variables (met + aerosols; ensemble met-aerosol
 # cross-covariances active). Compare with r5_qfed_oci (aerosol-only DA) and r6_convmet_only; with r5_qfed_ctl this is
 # the 2x2 that separates the met-obs and AOD-obs contributions.
@@ -48,7 +50,7 @@ forecast:
       PEPerNode: 128
 build:
   bundle compiler used: gnu-cray
-  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5_20261027/build   # built 2026-10-27: ufo r5/aerosol-drymass 30ded394 + MPAS 9665aa86
+  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5pm_20261028/build   # r5 bundle + ufo InsituPM GOCART (8c40efce, a217f08e); oops/saber/vader/mpas-jedi/crtm identical to mpas_bundle_r5_20261027
   forecast directory: /glade/derecho/scratch/syha/model-exe-r6-firesize-soaguard   # r5 final aopfm + PRM fire-size factor + SOA guard (built 2026-12-02)
   init directory: /glade/campaign/ncar/nmmm0081/production_2024/code/gocartMPAS-init-build
   gocart emission directory: /glade/derecho/scratch/syha/Emissions_qfedlt/60km
@@ -138,6 +140,7 @@ variational:
   - gnssrorefncep
   - aeronet_l20_aod
   - oci_uaa_pace_aod_raw_r4
+  - openaq_pm25_gocart_r6   # OpenAQ surface PM2.5, N. America, GOCART InsituPM operator; error floor 2 ug m-3, then 40 % (2026-12-03)
   monitors:
   - aeronet_l20_aod
   radianceThinningDistance: 30.0

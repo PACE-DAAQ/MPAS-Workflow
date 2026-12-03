@@ -1,0 +1,65 @@
+  obs filters:
+  # the OpenAQ file carries ObsError = 0; give every obs a nonzero error first so that
+  # rejected obs do not turn R^-1 into infinity in the minimizer
+  - filter: Perform Action
+    filter variables:
+    - name: particulatematter2p5Surface
+    action:
+      name: assign error
+      error parameter: 1.0e-08
+  # best OpenAQ quality flag only (the file carries PreQC 0-4)
+  - filter: PreQC
+    maxvalue: 0
+  # North America only
+  - filter: Domain Check
+    where:
+    - variable:
+        name: latitude@MetaData
+      minvalue: 14
+      maxvalue: 72
+    - variable:
+        name: longitude@MetaData
+      minvalue: -170
+      maxvalue: -50
+  - filter: Bounds Check
+    filter variables:
+    - name: particulatematter2p5Surface
+    minvalue: 0.0
+    maxvalue: 1.00e-06
+    action:
+      name: reject
+  # error (kg m-3), keyed on the observation: a 2 ug m-3 floor, then 40 % of the value.
+  # The floor is the representativeness of a point monitor in a 60 km cell: Desroziers R binned on the
+  # observed PM2.5 over all 124 cycles of the October r6 run (87,058 obs) is 2.05 ug m-3 at 0-3 ug m-3 where the
+  # old ramp assigned 1.0; from 3 to 25 ug m-3 it matches the 40 % ramp (ratio 0.98-1.12). Above 25 ug m-3
+  # Desroziers is 1.2-1.6x the ramp; the ramp is kept there so smoke-affected monitors keep their weight.
+  - filter: Perform Action
+    filter variables:
+    - name: particulatematter2p5Surface
+    action:
+      name: assign error
+      error function:
+        name: ObsFunction/ObsErrorModelStepwiseLinear
+        options:
+          xvar:
+            name: ObsValue/particulatematter2p5Surface
+          xvals: [0.0, 5.0e-09, 1.0e-06]
+          errors: [2.0e-09, 2.0e-09, 4.0e-07]
+  - filter: Gaussian Thinning
+    horizontal_mesh: 60
+    action:
+      name: reduce obs space
+  - filter: Bounds Check
+    filter variables:
+    - name: particulatematter2p5Surface
+    minvalue: 0.0
+    maxvalue: 1.00e-06
+    action:
+      name: reject
+  # loose check: with an error proportional to the observation, a tight check only rejects model overestimates
+  - filter: Background Check
+    filter variables:
+    - name: particulatematter2p5Surface
+    threshold: 8
+    action:
+      name: reject

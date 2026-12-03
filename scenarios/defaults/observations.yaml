@@ -115,6 +115,7 @@ observations:
         oci_uaa_pace_aod_bc_r3: oci_uaa_pace_aod_bc   # round three: same corrected files, new stepwise obs error
         openaq_pm25_gocart: openaq_sfcpm   # r6: OpenAQ PM2.5 through the GOCART InsituPM operator, same files
         openaq_pm10_gocart: openaq_sfcpm   # r6: OpenAQ PM10 through the GOCART InsituPM operator, same files
+        openaq_pm25_gocart_r6: openaq_sfcpm   # r6 coupled suites: PM2.5 with the Desroziers-based error floor, same files
         oci_uaa_pace_aod_raw_r4_land: oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants
         oci_uaa_pace_aod_multiwl_ocean4: oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants
         oci_uaa_pace_aod_multiwl_ocean4_corrR: oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants
@@ -211,6 +212,7 @@ observations:
           openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
           openaq_pm25_gocart: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
           openaq_pm10_gocart: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
+          openaq_pm25_gocart_r6: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
 
         hofx:
           ## anchor
