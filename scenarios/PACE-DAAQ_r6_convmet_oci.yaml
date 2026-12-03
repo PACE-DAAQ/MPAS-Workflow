@@ -143,7 +143,7 @@ variational:
   - gnssrorefncep
   - aeronet_l20_aod
   - oci_uaa_pace_aod_raw_r4
-  - openaq_pm25_gocart_r6   # OpenAQ surface PM2.5, N. America, GOCART InsituPM operator; error floor 2 ug m-3, then 40 % (2026-12-03)
+  - openaq_pm25_gocart_r6   # OpenAQ surface PM2.5, global, GOCART InsituPM operator; error floor 2 ug m-3, then 40 % (2026-12-03)
   monitors:
   - aeronet_l20_aod
   radianceThinningDistance: 30.0

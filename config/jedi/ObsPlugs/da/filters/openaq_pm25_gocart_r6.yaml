@@ -20,17 +20,7 @@
   # best OpenAQ quality flag only (the file carries PreQC 0-4)
   - filter: PreQC
     maxvalue: 0
-  # North America only
-  - filter: Domain Check
-    where:
-    - variable:
-        name: latitude@MetaData
-      minvalue: 14
-      maxvalue: 72
-    - variable:
-        name: longitude@MetaData
-      minvalue: -170
-      maxvalue: -50
+  # global: every OpenAQ site (r6 decision 2026-12-03), apart from the withheld verification sites above
   - filter: Bounds Check
     filter variables:
     - name: particulatematter2p5Surface
