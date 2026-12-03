@@ -12,6 +12,8 @@
 # tools/check_suite_independence.py on the staged suite, then install/play by hand.
 # 2026-12-03: OpenAQ surface PM2.5 assimilated jointly (observer openaq_pm25_gocart_r6) and the bundle switched to
 # mpas_bundle_r5pm_20261028, the r5 bundle plus the InsituPM GOCART operator.
+# 2026-12-03: sea salt removed from the analysis update over land (static stddev and ensemble perturbations of
+# qseas1-5 set to 0 on land cells); sea salt over the ocean and all other species unchanged.
 # r6_convmet_oci: conv obs + OCI 550 nm, full analysis variables (met + aerosols; ensemble met-aerosol
 # cross-covariances active). Compare with r5_qfed_oci (aerosol-only DA) and r6_convmet_only; with r5_qfed_ctl this is
 # the 2x2 that separates the met-obs and AOD-obs contributions.
@@ -125,6 +127,7 @@ observations:
 variational:
   DAType: 3dhybrid
   ensembleCovarianceWeight: 0.8
+  ensembleInflationFieldFile: /glade/work/syha/PACE/r6_inputs/seasalt_landmask_20261203/ens_inflation.seasalt_ocean_only.nc   # 1 everywhere, 0 for sea salt on land cells: removes sea-salt ensemble variance and cross-covariances over land
   ensembleInflationValue: 1.0   # 1.0 = same B as r5_qfed_oci; the r4 conv-met draft used 1.4 (decide after the first week's O-B spread check)
   staticCovarianceWeight: 0.2
   nInnerIterations:
@@ -156,7 +159,7 @@ variational:
   covariance:
     60km:
       bumpCovDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/nicas   # r5 static B, NMC f24-f12 Aug 2024 from the r5 stream (campaign runtime copy)
-      bumpCovStdDevFile: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/hdiag_var/merge/mpas.stddev.nc
+      bumpCovStdDevFile: /glade/work/syha/PACE/r6_inputs/seasalt_landmask_20261203/mpas.stddev.seasalt_ocean_only.nc   # r5 stddev with sea salt (qseas1-5) set to 0 on land cells: AOD observations do not change sea salt over land
       bumpCovVBalDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/v_bal
   ensemble:
     forecasts:

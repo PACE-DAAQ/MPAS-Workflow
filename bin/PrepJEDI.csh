@@ -840,6 +840,22 @@ EOF
         sed -f ${thisSEDF} $prevYAML >! $thisYAML
         set prevYAML = $thisYAML
       endif
+    else if ( "$ensembleInflationFieldFile" != "none" ) then
+      # static, time-independent inflation field read like the static-B stddev file (no xtime in the file);
+      # every ensemble perturbation is multiplied by it, e.g. 0 for sea salt on land cells removes the sea-salt
+      # ensemble variance and cross-covariances there
+      set thisYAML = insert${sedstring}.yaml
+
+cat >! ${thisSEDF} << EOF
+/{{${sedstring}}}/c\
+${indentPb}inflation field:\
+${indentPb}  date: *analysisDate\
+${indentPb}  filename: ${ensembleInflationFieldFile}\
+${indentPb}  stream name: control
+EOF
+
+      sed -f ${thisSEDF} $prevYAML >! $thisYAML
+      set prevYAML = $thisYAML
     else
       set removeInflation = 1
     endif

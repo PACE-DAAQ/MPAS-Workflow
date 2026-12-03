@@ -97,6 +97,10 @@ class Variational(Component):
     ## ensembleInflationValue
     # global multiplier on the ensemble perturbations (oops EnsembleCovariance 'inflation value'); 1.0 = off
     'ensembleInflationValue': [1.0, float],
+    ## ensembleInflationFieldFile
+    # static field multiplied into every ensemble perturbation (oops EnsembleCovariance 'inflation field'),
+    # read through the MPAS 'control' stream; 'none' = off. Ignored when ABEInflation is True.
+    'ensembleInflationFieldFile': ['none', str],
     ## analysisAerosols
     # keep the GOCART2G aerosol species in the analysis (increment) variables; false = meteorology-only analysis
     # (aerosols stay in the state and are carried by the forecast). r6 conv-met tests, 2026-11-13.
