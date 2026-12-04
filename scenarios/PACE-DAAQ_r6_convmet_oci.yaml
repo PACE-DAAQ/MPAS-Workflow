@@ -175,8 +175,8 @@ variational:
             forecastDateOffsetHR: -6   # pools keyed by VALID time; PrepJEDI offset = window(6h) + this = 0
     localization:
       60km:
-        bumpLocPrefix: bumploc_1200km30km
-        bumpLocDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km/localization/loc_1200km30km
+        bumpLocPrefix: bumploc_600km30km   # common 600 km for met and aerosols (decided 2026-12-03); vertical 30 km unchanged
+        bumpLocDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km/localization/loc_600km30km
   post: []
 extendedforecast:
   # 5-day forecasts from every 00 UTC hybrid analysis (production verification: AERONET AOD, OpenAQ PM2.5/PM10)
