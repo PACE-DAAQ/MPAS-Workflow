@@ -559,6 +559,18 @@ set prmBburn = `echo "${doBburnPrm}" | tr '[A-Z]' '[a-z]'`
 set prmFRP   = `echo "${doFrp}" | tr '[A-Z]' '[a-z]'`
 sed -i 's@PRMbburnFlag@'${prmBburn}'@' $NamelistFile
 sed -i 's@PRMfrpFlag@'${prmFRP}'@' $NamelistFile
+# optional PRM settings (r6 plume-rise fixes); each is written only when it differs from the model default
+set prmFlamefrac = 1.0
+set prmSmold = False
+set prmDiurnal = False
+if ( $?prmFlamefracFactor ) set prmFlamefrac = "$prmFlamefracFactor"
+if ( $?prmSmoldPbl ) set prmSmold = "$prmSmoldPbl"
+if ( $?prmFiresizeDiurnal ) set prmDiurnal = "$prmFiresizeDiurnal"
+python3 ${mainScriptDir}/tools/prm_namelist.py --namelist $NamelistFile --flamefrac-factor $prmFlamefrac --smold-pbl $prmSmold --firesize-diurnal $prmDiurnal
+if ( $status != 0 ) then
+  echo "ERROR: plume-rise namelist generation failed" > ./FAIL
+  exit 1
+endif
 if ( $?selectedDustFactor ) then
   set maringFlag = False
   if ( $?dustMaringCorrection ) set maringFlag = "$dustMaringCorrection"

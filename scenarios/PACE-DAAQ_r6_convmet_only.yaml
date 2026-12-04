@@ -89,6 +89,11 @@ model:
   seasalt emission factor: 2.0
   fire emission factor: 2.0   # open biomass burning x2
   dust maring correction: true   # Maring et al. (2003) settling correction, gocartMPAS 9c0b8f21 (2026-10-29)
+  # plume-rise fixes for r6 (2026-12-03): need the gocartMPAS-r6pblsmold-20261203 build (49779468);
+  # build: forecast directory must point to that build before launch
+  prm flamefrac factor: 1.6   # flaming fraction x1.6 (capped at 1)
+  prm smold pbl: true   # smoldering share spread through the boundary layer
+  prm firesize diurnal: true   # daily fire size scaled by the hourly QFED profile
   # v2.2.1 optics tables (see OPTICS_FILES)
   optics bc: optics_BC.v2.2.1.legacy.nc4
   optics bc rrtmg: opticsBands_BC.v2.2.1.legacy.RRTMG.nc4
