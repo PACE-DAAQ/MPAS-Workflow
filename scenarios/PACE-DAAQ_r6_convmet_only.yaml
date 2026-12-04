@@ -165,12 +165,12 @@ variational:
       COMMONB:
         PROD:
           60km:
-            maxMembers: 60
-            directory0: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_cyc_pooled/pooled_{{prevDateTime}}'   # r6_cyc cycled ensemble, pooled F06 mem001-030 + F12 mem031-060 (same layout as r5_ens_pooled_swei)
+            maxMembers: 30   # the 30 six-hour member forecasts only (SH 2026-12-04)
+            directory0: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_1_da_view/{{prevDateTime}}'   # r6.1 cycled ensemble: <T-6h>/mem001-030/mpasout.<T> (links to r6_1_cyc; 2024072018 links to the GEFS-based reference, see README.txt)
             filePrefix: mpasout
             memberPrefix: mem
             memberNDigits: 3
-            forecastDateOffsetHR: -6   # pools keyed by VALID time; PrepJEDI offset = window(6h) + this = 0
+            forecastDateOffsetHR: 0   # directories keyed by initialisation time T-6h; PrepJEDI offset = window(6h) + 0
     localization:
       60km:
         bumpLocPrefix: bumploc_600km30km   # common 600 km for met and aerosols (decided 2026-12-03); vertical 30 km unchanged
