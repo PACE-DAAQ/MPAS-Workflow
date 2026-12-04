@@ -76,6 +76,7 @@ model:
   prm flamefrac factor: 1.6   # flaming fraction x1.6 (capped at 1)
   prm smold pbl: true   # smoldering share spread through the boundary layer
   prm firesize diurnal: true   # daily fire size scaled by the hourly QFED profile
+  prm smold zmin: 200.0   # smoldering spread through at least 200 m (night floor), SH 2026-12-04
   # v2.2.1 optics tables (see OPTICS_FILES)
   optics bc: optics_BC.v2.2.1.legacy.nc4
   optics bc rrtmg: opticsBands_BC.v2.2.1.legacy.RRTMG.nc4

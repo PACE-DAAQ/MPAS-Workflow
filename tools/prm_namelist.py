@@ -7,6 +7,7 @@ namelist identical to the one generated before the option existed (and older exe
   --flamefrac-factor  config_prm_flamefrac_factor  multiplier on the vegetation-class flaming fraction (default 1.0)
   --smold-pbl         config_prm_smold_pbl         smoldering share spread through the boundary layer (default false)
   --firesize-diurnal  config_prm_firesize_diurnal  daily fire size scaled by the hourly emission profile (default false)
+  --smold-zmin        config_prm_smold_zmin        minimum depth (m) of the smoldering layer when --smold-pbl is on (default 0)
 """
 import argparse
 import math
@@ -34,6 +35,14 @@ def as_bool(value):
     raise ValueError(f'not a logical value: {value}')
 
 
+def nonnegative(value):
+    """A finite depth in metres, zero or larger."""
+    result = float(value)
+    if not math.isfinite(result) or result < 0:
+        raise ValueError('PRM depths must be finite and nonnegative')
+    return result
+
+
 def set_option(content, key, value):
     """Replace key in the &plumerisemodel group, or add it as the group's first line."""
     pattern = rf'(?im)^\s*{key}\s*=.*$'
@@ -46,7 +55,7 @@ def set_option(content, key, value):
     return content
 
 
-def render(path, flamefrac_factor, smold_pbl, firesize_diurnal):
+def render(path, flamefrac_factor, smold_pbl, firesize_diurnal, smold_zmin=0.0):
     """Write the non-default PRM options into the namelist file at path."""
     namelist = Path(path)
     content = namelist.read_text()
@@ -56,6 +65,8 @@ def render(path, flamefrac_factor, smold_pbl, firesize_diurnal):
         content = set_option(content, 'config_prm_smold_pbl', 'true')
     if firesize_diurnal:
         content = set_option(content, 'config_prm_firesize_diurnal', 'true')
+    if smold_zmin != 0.0:
+        content = set_option(content, 'config_prm_smold_zmin', f'{smold_zmin:.6g}')
     namelist.write_text(content)
 
 
@@ -65,9 +76,10 @@ def main():
     parser.add_argument('--flamefrac-factor', default='1.0')
     parser.add_argument('--smold-pbl', default='False')
     parser.add_argument('--firesize-diurnal', default='False')
+    parser.add_argument('--smold-zmin', default='0.0')
     args = parser.parse_args()
     render(args.namelist, positive_factor(args.flamefrac_factor), as_bool(args.smold_pbl),
-           as_bool(args.firesize_diurnal))
+           as_bool(args.firesize_diurnal), nonnegative(args.smold_zmin))
 
 
 if __name__ == '__main__':

@@ -30,6 +30,11 @@ class PrmNamelistTest(unittest.TestCase):
         self.assertIn('config_prm_flamefrac_factor = 1.6', group)
         self.assertIn('config_prm_smold_pbl = true', group)
         self.assertIn('config_prm_firesize_diurnal = true', group)
+        self.assertNotIn('config_prm_smold_zmin', group)
+
+    def test_smoldering_floor(self):
+        text = self.render_copy(1.6, True, True, 200.0)
+        self.assertIn('config_prm_smold_zmin = 200', text)
 
     def test_factor_must_be_positive(self):
         with self.assertRaises(ValueError):

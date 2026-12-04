@@ -127,6 +127,8 @@ class Model(Component):
     'prm smold pbl': [False, bool],
     # daily fire size scaled by the hourly emission profile -> config_prm_firesize_diurnal
     'prm firesize diurnal': [False, bool],
+    # minimum depth (m) of the boundary-layer smoldering layer, e.g. a night floor -> config_prm_smold_zmin
+    'prm smold zmin': [0.0, float],
     'emission member table': ['', str],
 
     ## GOCART2G aerosol optics files
@@ -235,8 +237,9 @@ class Model(Component):
     factor(self['dust emission factor'])
     factor(self['seasalt emission factor'])
     factor(self['fire emission factor'])
-    from tools.prm_namelist import positive_factor
+    from tools.prm_namelist import positive_factor, nonnegative
     positive_factor(self['prm flamefrac factor'])
+    nonnegative(self['prm smold zmin'])
     if self['emission member table'] and not self['online emission factors']:
       raise ValueError('emission member table requires online emission factors: true')
 

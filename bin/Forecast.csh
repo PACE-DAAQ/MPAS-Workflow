@@ -563,10 +563,12 @@ sed -i 's@PRMfrpFlag@'${prmFRP}'@' $NamelistFile
 set prmFlamefrac = 1.0
 set prmSmold = False
 set prmDiurnal = False
+set prmSmoldZmin = 0.0
 if ( $?prmFlamefracFactor ) set prmFlamefrac = "$prmFlamefracFactor"
 if ( $?prmSmoldPbl ) set prmSmold = "$prmSmoldPbl"
 if ( $?prmFiresizeDiurnal ) set prmDiurnal = "$prmFiresizeDiurnal"
-python3 ${mainScriptDir}/tools/prm_namelist.py --namelist $NamelistFile --flamefrac-factor $prmFlamefrac --smold-pbl $prmSmold --firesize-diurnal $prmDiurnal
+if ( $?prmSmoldZmin ) set prmSmoldZmin = "$prmSmoldZmin"
+python3 ${mainScriptDir}/tools/prm_namelist.py --namelist $NamelistFile --flamefrac-factor $prmFlamefrac --smold-pbl $prmSmold --firesize-diurnal $prmDiurnal --smold-zmin $prmSmoldZmin
 if ( $status != 0 ) then
   echo "ERROR: plume-rise namelist generation failed" > ./FAIL
   exit 1
