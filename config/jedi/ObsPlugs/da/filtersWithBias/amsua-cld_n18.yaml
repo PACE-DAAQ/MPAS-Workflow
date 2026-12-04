@@ -36,10 +36,12 @@
               clwret_ch314: 2
               clwret_types: [ObsValue, HofX]
               bias_application: ObsValue
-          x0:    [  0.04,  0.04,  0.04,  0.04,  0.04]
-          x1:    [  0.55,  0.57,  0.36,  0.41,  0.24]
-          err0:  [  4.51,  3.45,  2.59,  0.67,  6.05]
-          err1:  [ 33.25, 44.55, 13.92,  2.88, 15.32]
+          # r6 (2026-12-04): ch 1,3,4,15 ramp refit to the Desroziers obs-error estimate vs symmetric CLW (4 satellites pooled,
+          # r6_met 2024-07-21 00Z, 120 km thinning); ch 2 (passive) unchanged. Previous GSI values in git history.
+          x0:    [  0.04,   0.04,   0.04,   0.03,   0.00]
+          x1:    [  0.50,   0.57,   0.33,   0.51,   0.33]
+          err0:  [  2.20,   3.45,   1.52,   0.34,   2.82]
+          err1:  [ 22.15,  44.55,  10.69,   2.70,  12.30]
     <<: *multiIterationFilter
 
 #  Situation dependent Check
@@ -140,10 +142,10 @@
                 clwret_ch314: 2
                 clwret_types: [ObsValue, HofX]
                 bias_application: HofX
-            x0:    [  0.04,  0.04,  0.04,  0.04,  0.04]
-            x1:    [  0.55,  0.57,  0.36,  0.41,  0.24]
-            err0:  [  4.51,  3.45,  2.59,  0.67,  6.05]
-            err1:  [ 33.25, 44.55, 13.92,  2.88, 15.32]
+            x0:    [  0.04,   0.04,   0.04,   0.03,   0.00]
+            x1:    [  0.50,   0.57,   0.33,   0.51,   0.33]
+            err0:  [  2.20,   3.45,   1.52,   0.34,   2.82]
+            err1:  [ 22.15,  44.55,  10.69,   2.70,  12.30]
         obserr_bound_max: [4.5, 4.5, 4.5, 2.5, 2.0,
                            2.0, 2.0, 2.0, 2.0, 2.0,
                            2.5, 3.5, 4.5, 4.5, 4.5]
