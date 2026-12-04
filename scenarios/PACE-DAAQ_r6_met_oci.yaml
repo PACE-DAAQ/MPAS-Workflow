@@ -10,11 +10,11 @@
 #     Provisional: the ensemble design (perturbing fire injection height) is still being studied.
 # Cycling 2024-07-21 00Z to 2024-08-31 18Z. Generate from this branch with MPASWF_NO_SUBMIT=1, run
 # tools/check_suite_independence.py on the staged suite, then install/play by hand.
-# r6_convmet_only: conv obs only, aerosols OUT of the analysis variables (analysisAerosols: false). Aerosols are carried
-# by the forecast; AERONET is a passive monitor. Measures what better meteorology alone does for aerosol (compare with
-# r5_qfed_ctl).
+# r6_met_oci (2026-12-04): r6_met (conventional + clear-sky and all-sky microwave radiances with VarBC, hybrid weights
+# from file) plus OCI AOD and OpenAQ PM2.5 exactly as r6_convmet_oci, full analysis variables (met + aerosols +
+# hydrometeors; ensemble met-aerosol cross-covariances active).
 experiment:
-  name: r6_convmet_only
+  name: r6_met_oci
 externalanalyses:
   resource: GFS.PANDAC
   resources:
@@ -48,7 +48,7 @@ forecast:
       PEPerNode: 128
 build:
   bundle compiler used: gnu-cray
-  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5_20261027/build   # built 2026-10-27: ufo r5/aerosol-drymass 30ded394 + MPAS 9665aa86
+  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5pm_20261028/build   # r5 bundle + ufo InsituPM GOCART (8c40efce, a217f08e); oops/saber/vader/mpas-jedi/crtm identical to mpas_bundle_r5_20261027; AOD analysis bit-identical to it (2024-08-01 00Z, checked 2026-12-03)
   forecast directory: /glade/derecho/scratch/syha/model-exe-r6-pblsmold-diurnal   # gocartMPAS 8e381f1d (r6/pbl-smoldering-diurnal-firesize-20261203): plume-rise fixes; bit for bit with -firesize-soaguard when the new switches are off
   init directory: /glade/campaign/ncar/nmmm0081/production_2024/code/gocartMPAS-init-build
   gocart emission directory: /glade/derecho/scratch/syha/Emissions_qfedlt/60km
@@ -116,32 +116,78 @@ model:
       LSM: sf_noah
 observations:
   resource: PANDACArchive
+  initialVARBCcoeff: /glade/campaign/mmm/parc/jban/pandac_common/obs/satbias/2018   # VarBC cold start at the first DA cycle (2018 coefficients), cycled afterwards
+  fixedTlapmeanCov: /glade/campaign/mmm/parc/jban/pandac_common/obs/satbias/2018
   CRTMTABLES: /glade/work/syha/PACE/crtm_coeffs_r5_v221/
   resources:
     PANDACArchive:
+      instrumentsAllowingBiasCorrection:   # VarBC: every assimilated radiance observer
+      - amsua_n15
+      - amsua_n18
+      - amsua_n19
+      - amsua_metop-b
+      - amsua_metop-c
+      - amsua-cld_n15
+      - amsua-cld_n18
+      - amsua-cld_n19
+      - amsua-cld_metop-b
+      - mhs-cld_n19
+      - mhs-cld_metop-b
       IODADirectory:
         da:
           openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
           gnssrorefncep: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs   # default map points at the 2018 archive
+          # 2024 AMSU-A/MHS; the all-sky observers read the same files (IODAPrefix amsua-cld_<sat> -> amsua_<sat>)
+          amsua_n15: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua_n18: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua_n19: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld_n15: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld_n18: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld_n19: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          mhs-cld_n19: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          mhs-cld_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
         hofx:
           openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
 variational:
   DAType: 3dhybrid
-  ensembleCovarianceWeight: 0.8
+  biasCorrection: true   # VarBC for observations.resources.PANDACArchive.instrumentsAllowingBiasCorrection
+  hybridBECWeightFromFile: true   # 3-D hybrid weights (below): ensemble 1.0 / static 0.0 for qc qi qr qs qg,
+                                  # ensemble 0.8 / static 0.2 for all other analysis variables
+  ensembleCovarianceWeight: 0.8   # not used while hybridBECWeightFromFile is true (same 0.8/0.2 in the files)
+  ensembleInflationFieldFile: /glade/work/syha/PACE/r6_inputs/seasalt_landmask_20261203/ens_inflation.seasalt_ocean_only.nc   # 1 everywhere, 0 for sea salt on land cells: removes sea-salt ensemble variance and cross-covariances over land
   ensembleInflationValue: 1.0   # 1.0 = same B as r5_qfed_oci; the r4 conv-met draft used 1.4 (decide after the first week's O-B spread check)
   staticCovarianceWeight: 0.2
   nInnerIterations:
   - 60
   aodChannel: 4
   aodAerosolOption: aerosols_gocart2g_mpas
-  analysisAerosols: false   # false = meteorology-only analysis variables
+  analysisAerosols: true   # false = meteorology-only analysis variables
   observers:
   - aircraft
   - sondes
   - sfc
   - satwnd
   - gnssrorefncep
+  # microwave radiances: clear-sky AMSU-A temperature sounding channels (5-9) and all-sky AMSU-A window channels
+  # (1,3,4,15; metop-b 1,3,4) for the satellites with 2018 cloudy VarBC coefficients; MHS all-sky only (the
+  # clear-sky mhs observers use the same channels 3-5 and would count the clear scenes twice); metop-c clear-sky only
+  - amsua_n15
+  - amsua_n18
+  - amsua_n19
+  - amsua_metop-b
+  - amsua_metop-c
+  - amsua-cld_n15
+  - amsua-cld_n18
+  - amsua-cld_n19
+  - amsua-cld_metop-b
+  - mhs-cld_n19
+  - mhs-cld_metop-b
   - aeronet_l20_aod
+  - oci_uaa_pace_aod_raw_r4
+  - openaq_pm25_gocart_r6   # OpenAQ surface PM2.5, global, GOCART InsituPM operator; error floor 2 ug m-3, then 40 % (2026-12-03)
   monitors:
   - aeronet_l20_aod
   radianceThinningDistance: 30.0
@@ -152,13 +198,17 @@ variational:
           nodes: 4
           PEPerNode: 64   # 256 tasks total: local BUMP files are for 256 tasks; 2x128 OOM'd with the 60-member pool (Jul 21 test)
           memory: 235GB
-          baseSeconds: 1200   # conv obs added to r5 oci (600 s base); r5 ocifix needed 1200 s. Retune after the first days
+          baseSeconds: 1800   # 1200 s (conv obs) + cloudy CRTM radiances; retune after the smoke test
           secondsPerEnVarMember: 10
   covariance:
     60km:
       bumpCovDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/nicas   # r5 static B, NMC f24-f12 Aug 2024 from the r5 stream (campaign runtime copy)
-      bumpCovStdDevFile: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/hdiag_var/merge/mpas.stddev.nc
+      bumpCovStdDevFile: /glade/work/syha/PACE/r6_inputs/seasalt_landmask_20261203/mpas.stddev.seasalt_ocean_only.nc   # r5 stddev with sea salt (qseas1-5) set to 0 on land cells: AOD observations do not change sea salt over land
       bumpCovVBalDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/v_bal
+      # static B has no hydrometeors: Control2Analysis returns a zero static increment for them, and the static
+      # weight is 0 for qc qi qr qs qg, so hydrometeor increments come from the ensemble B alone
+      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others.nc
+      hybridStaticWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_sta_0p00_clouds_0p20_others.nc
   ensemble:
     forecasts:
       resource: COMMONB.PROD

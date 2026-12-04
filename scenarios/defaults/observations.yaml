@@ -96,6 +96,12 @@ observations:
         amsua-cld_n15: amsua_n15
         amsua-cld_n18: amsua_n18
         amsua-cld_n19: amsua_n19
+        amsua-cld_metop-c: amsua_metop-c   # all-sky observers read the clear-sky IODA files
+        mhs-cld_metop-a: mhs_metop-a
+        mhs-cld_metop-b: mhs_metop-b
+        mhs-cld_metop-c: mhs_metop-c
+        mhs-cld_n18: mhs_n18
+        mhs-cld_n19: mhs_n19
         abi-clr_g16: abi_g16
         ahi-clr_himawari8: ahi_himawari8
         viirs_aod_db_npp: viirs_aod_db_npp-thinned0p8 # Thinned
