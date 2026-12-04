@@ -2,7 +2,7 @@
   #- filter: GOMsaver
   #  filename: {{OutDBDir}}{{MemberDir}}/{{geoPrefix}}_mhs_metop-b.nc4
   - filter: Gaussian_Thinning
-    horizontal_mesh: {{RADTHINDISTANCE}}
+    horizontal_mesh: {{METTHINDISTANCE}}
     action:
       name: reduce obs space
 

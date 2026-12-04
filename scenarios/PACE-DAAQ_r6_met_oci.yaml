@@ -195,7 +195,8 @@ variational:
   - openaq_pm25_gocart_r6   # OpenAQ surface PM2.5, global, GOCART InsituPM operator; error floor 2 ug m-3, then 40 % (2026-12-03)
   monitors:
   - aeronet_l20_aod
-  radianceThinningDistance: 30.0
+  radianceThinningDistance: 30.0   # AOD and other thinned observers
+  metThinningDistance: 120.0   # microwave radiances (clear- and all-sky) and satellite winds (SH 2026-12-04)
   job:
     60km:
       60km:

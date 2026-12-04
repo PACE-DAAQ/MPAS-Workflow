@@ -26,6 +26,6 @@
     action:
       name: reject
   - filter: Gaussian Thinning
-    horizontal_mesh: {{RADTHINDISTANCE}}
+    horizontal_mesh: {{METTHINDISTANCE}}
     action:
       name: reduce obs space

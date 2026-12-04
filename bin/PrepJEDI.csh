@@ -451,6 +451,12 @@ end
 
 ## QC characteristics
 sed -i 's@{{RADTHINDISTANCE}}@'${radianceThinningDistance}'@g' $thisYAML
+# meteorological satellite observers (microwave, satellite winds) may use their own thinning distance
+set metThinDistance = ${radianceThinningDistance}
+if ( $?metThinningDistance ) then
+  if ( `awk "BEGIN{print (${metThinningDistance} > 0)}"` == 1 ) set metThinDistance = ${metThinningDistance}
+endif
+sed -i 's@{{METTHINDISTANCE}}@'${metThinDistance}'@g' $thisYAML
 
 # need to change to mainScriptDir for getObservationsOrNone to work
 cd ${mainScriptDir}
