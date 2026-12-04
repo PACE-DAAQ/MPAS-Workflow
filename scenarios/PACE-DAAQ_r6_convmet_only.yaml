@@ -49,7 +49,7 @@ forecast:
 build:
   bundle compiler used: gnu-cray
   mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5_20261027/build   # built 2026-10-27: ufo r5/aerosol-drymass 30ded394 + MPAS 9665aa86
-  forecast directory: /glade/derecho/scratch/syha/model-exe-r6-firesize-soaguard   # r5 final aopfm + PRM fire-size factor + SOA guard (built 2026-12-02)
+  forecast directory: /glade/derecho/scratch/syha/model-exe-r6-pblsmold-diurnal   # gocartMPAS 8e381f1d (r6/pbl-smoldering-diurnal-firesize-20261203): plume-rise fixes; bit for bit with -firesize-soaguard when the new switches are off
   init directory: /glade/campaign/ncar/nmmm0081/production_2024/code/gocartMPAS-init-build
   gocart emission directory: /glade/derecho/scratch/syha/Emissions_qfedlt/60km
   gocart background lut directory: /glade/campaign/ncar/nmmm0081/input/initialization/gocart2g_bkg
@@ -89,8 +89,7 @@ model:
   seasalt emission factor: 2.0
   fire emission factor: 2.0   # open biomass burning x2
   dust maring correction: true   # Maring et al. (2003) settling correction, gocartMPAS 9c0b8f21 (2026-10-29)
-  # plume-rise fixes for r6 (2026-12-03): need the gocartMPAS-r6pblsmold-20261203 build (49779468);
-  # build: forecast directory must point to that build before launch
+  # plume-rise fixes for r6 (2026-12-03), read by model-exe-r6-pblsmold-diurnal (gocartMPAS 8e381f1d);
   prm flamefrac factor: 1.6   # flaming fraction x1.6 (capped at 1)
   prm smold pbl: true   # smoldering share spread through the boundary layer
   prm firesize diurnal: true   # daily fire size scaled by the hourly QFED profile
