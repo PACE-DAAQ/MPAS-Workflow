@@ -165,6 +165,11 @@ variational:
   aodChannel: 4
   aodAerosolOption: aerosols_gocart2g_mpas
   analysisAerosols: true   # false = meteorology-only analysis variables
+  # lockstep ensemble: the r6.1 members for analysis time T are started from r6_met_oci's analysis at T-6h; the
+  # analysis at T waits (Cylc xtrigger, no nodes held) for the driver's marker <T-6h>/COMPLETE. The first analysis
+  # (2024-07-21 00Z) reads the GEFS-based reference ensemble and does not wait.
+  ensembleReadyFile: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_1_da_view/{{prevDateTime}}/COMPLETE'
+  ensembleReadyFrom: '2024072106'
   observers:
   - aircraft
   - sondes

@@ -106,6 +106,14 @@ class Variational(Component):
     # (aerosols stay in the state and are carried by the forecast). r6 conv-met tests, 2026-11-13.
     'analysisAerosols': [True, bool],
 
+    ## ensembleReadyFile, ensembleReadyFrom
+    # externally cycled ensemble B (e.g. r6.1, recentred on this suite's analyses in lockstep): the analysis at
+    # cycle T waits (Cylc xtrigger lib/python/ensemble_ready.py, no compute held) until this marker exists.
+    # {{prevDateTime}} is replaced by T-6h (YYYYMMDDHH). Analysis times before ensembleReadyFrom (YYYYMMDDHH)
+    # do not wait. 'none' = no wait.
+    'ensembleReadyFile': ['none', str],
+    'ensembleReadyFrom': ['none', str],
+
     ## ABEIChannel
     # ABI and AHI channel used to determine the inflation factor
     'ABEIChannel': [8, int, [8, 9, 10]],

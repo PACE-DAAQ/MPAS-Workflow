@@ -113,10 +113,12 @@ conda activate """ + conda + """
       members = '''+placeholdertask+'''
       limit = '''+str(self.c['workflow']['max concurrent placeholder tasks'])]
 
+    self._xtriggers = []
     for k in self.dependencyComponents:
       self._dependencies += ['''
     # '''+ k]
       self._dependencies += self.c[k]._dependencies
+      self._xtriggers += getattr(self.c[k], '_xtriggers', [])
 
     for k in self.taskComponents:
       self._tasks += ['''
@@ -128,6 +130,7 @@ conda activate """ + conda + """
     suiteSpec = [
       'bin',
       'config',
+      'lib',
       'scenarios',
       self.suiteFileName,
       'test',
@@ -176,6 +179,9 @@ conda activate """ + conda + """
   [[queues]]
 '''+''.join(self._queues)+'''
 
+'''+(('''
+  [[xtriggers]]'''+''.join(self._xtriggers)+'''
+''') if self._xtriggers else '')+'''
   [[graph]]
 '''+''.join(self._dependencies)+'''
 
