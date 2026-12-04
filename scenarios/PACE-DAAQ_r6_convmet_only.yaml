@@ -61,7 +61,7 @@ build:
 hpc:
   CriticalAccount: NMMM0087
   CriticalQueue: main
-  CriticalPriority: premium   # DA cycling premium, forecasts regular (house rule)
+  CriticalPriority: regular   # SH 2026-12-04: all r6 jobs in the regular queue
   NonCriticalAccount: NMMM0087
   NonCriticalQueue: main
   NonCriticalPriority: regular
