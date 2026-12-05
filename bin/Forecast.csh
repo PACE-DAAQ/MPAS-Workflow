@@ -366,7 +366,7 @@ rm -f ./FAIL
 if ( $?onlineEmissionFactors ) then
   if ( "$onlineEmissionFactors" == "True" ) then
     if ( ! $?nEnsFCMembers ) set nEnsFCMembers = 0
-    python3 ${mainScriptDir}/tools/emission_members.py --table "$emissionMemberTable" --count $nEnsFCMembers --role $ArgEmissionRole --member $ArgMember --dust $dustEmissionFactor --seasalt $seasaltEmissionFactor --csh emission_member.csh
+    python3 ${mainScriptDir}/tools/emission_members.py --table "$emissionMemberTable" --count $nEnsFCMembers --role $ArgEmissionRole --member $ArgMember --dust $dustEmissionFactor --seasalt $seasaltEmissionFactor --fire $fireEmissionFactor --csh emission_member.csh
     if ( $status != 0 ) then
       echo "ERROR: invalid emission member configuration" > ./FAIL
       exit 1
@@ -559,8 +559,33 @@ set prmBburn = `echo "${doBburnPrm}" | tr '[A-Z]' '[a-z]'`
 set prmFRP   = `echo "${doFrp}" | tr '[A-Z]' '[a-z]'`
 sed -i 's@PRMbburnFlag@'${prmBburn}'@' $NamelistFile
 sed -i 's@PRMfrpFlag@'${prmFRP}'@' $NamelistFile
+# optional PRM settings (r6 plume-rise fixes); each is written only when it differs from the model default
+set prmFlamefrac = 1.0
+set prmSmold = False
+set prmDiurnal = False
+# The local names must differ from the environment names set in config/auto/model.csh: in tcsh a
+# shell variable hides an environment variable of the same name, so "set prmSmoldZmin = 0.0" would make
+# $prmSmoldZmin read 0.0 even when the scenario sets 200.
+set prmZminArg = 0.0
+if ( $?prmFlamefracFactor ) set prmFlamefrac = "$prmFlamefracFactor"
+if ( $?prmSmoldPbl ) set prmSmold = "$prmSmoldPbl"
+if ( $?prmFiresizeDiurnal ) set prmDiurnal = "$prmFiresizeDiurnal"
+if ( $?prmSmoldZmin ) set prmZminArg = "$prmSmoldZmin"
+python3 ${mainScriptDir}/tools/prm_namelist.py --namelist $NamelistFile --flamefrac-factor $prmFlamefrac --smold-pbl $prmSmold --firesize-diurnal $prmDiurnal --smold-zmin $prmZminArg
+if ( $status != 0 ) then
+  echo "ERROR: plume-rise namelist generation failed" > ./FAIL
+  exit 1
+endif
+# check that every requested non-default plume-rise option reached the namelist
+python3 ${mainScriptDir}/tools/prm_namelist.py --check --namelist $NamelistFile --flamefrac-factor $prmFlamefrac --smold-pbl $prmSmold --firesize-diurnal $prmDiurnal --smold-zmin $prmZminArg
+if ( $status != 0 ) then
+  echo "ERROR: plume-rise options missing from $NamelistFile" > ./FAIL
+  exit 1
+endif
 if ( $?selectedDustFactor ) then
-  python3 ${mainScriptDir}/tools/emission_members.py --dust $selectedDustFactor --seasalt $selectedSeasaltFactor --namelist $NamelistFile
+  set maringFlag = False
+  if ( $?dustMaringCorrection ) set maringFlag = "$dustMaringCorrection"
+  python3 ${mainScriptDir}/tools/emission_members.py --dust $selectedDustFactor --seasalt $selectedSeasaltFactor --fire $selectedFireFactor --maring $maringFlag --namelist $NamelistFile
   if ( $status != 0 ) then
     echo "ERROR: emission-factor namelist generation failed" > ./FAIL
     exit 1

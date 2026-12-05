@@ -1,6 +1,6 @@
   obs filters:
   - filter: Gaussian_Thinning
-    horizontal_mesh: {{RADTHINDISTANCE}}
+    horizontal_mesh: {{METTHINDISTANCE}}
     action:
       name: reduce obs space
   - filter: Domain Check

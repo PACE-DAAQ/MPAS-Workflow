@@ -180,6 +180,13 @@ class DA(Component):
     # depends on previous Forecast
     self.tf.addDependencies([previousForecast])
 
+    # depends on an externally cycled ensemble being ready (Cylc xtrigger, see lib/python/ensemble_ready.py)
+    self._xtriggers = []
+    if self.var is not None and self.var['ensembleReadyFile'] != 'none':
+      self._xtriggers += ['''
+    ensemble_ready = ensemble_ready(marker='''+"'"+self.var['ensembleReadyFile']+"'"+''', point=%(point)s, offset_hours=6, wait_from='''+"'"+self.var['ensembleReadyFrom']+"'"+'''):PT2M''']
+      self.tf.addDependencies(['@ensemble_ready'])
+
     # update tasks and dependencies
     self._dependencies = self.tf.updateDependencies(self._dependencies)
     self._tasks = self.tf.updateTasks(self._tasks, self._dependencies)

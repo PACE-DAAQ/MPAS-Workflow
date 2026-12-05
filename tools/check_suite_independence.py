@@ -273,10 +273,14 @@ def main():
     observers = variational.get('observers', '').strip('()').split()
     base = work / 'config' / 'jedi' / 'ObsPlugs' / 'da' / 'base'
     filters = work / 'config' / 'jedi' / 'ObsPlugs' / 'da' / 'filters'
+    filters_bias = work / 'config' / 'jedi' / 'ObsPlugs' / 'da' / 'filtersWithBias'
     observations = work / 'scenarios' / 'defaults' / 'observations.yaml'
     registry = observations.read_text() if observations.is_file() else ''
     for observer in observers:
-        missing = [d.name for d in (base, filters) if not (d / f'{observer}.yaml').is_file()]
+        # an observer under VarBC takes its filters from filtersWithBias (PrepJEDI.csh); some, such as
+        # the all-sky mhs-cld plugs, exist only there
+        missing = [d.name for d in (base, filters) if not (d / f'{observer}.yaml').is_file()
+                   and not (d is filters and (filters_bias / f'{observer}.yaml').is_file())]
         if missing:
             fail('plugs', f'{observer}: no plug in {", ".join(missing)}')
             continue

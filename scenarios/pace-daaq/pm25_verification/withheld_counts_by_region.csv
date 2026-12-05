@@ -1,0 +1,10 @@
+region,sites,withheld,frac_%,med_nn_km,nn<5km_%,cells2deg_withheld/all
+Africa and Middle East,73,10,13.7,663.7,20.0,9/27
+C/S America and Caribbean,150,19,12.7,5.8,37.0,11/31
+East Asia,1840,202,11.0,4.3,56.0,33/52
+Europe,1861,224,12.0,10.9,36.0,91/187
+N America east (>=100W),745,76,10.2,35.4,4.0,63/151
+N America west (<100W),674,68,10.1,25.5,7.0,51/131
+Oceania,109,11,10.1,11.9,27.0,9/24
+South and Southeast Asia,180,19,10.6,25.1,37.0,11/37
+Total,5632,629,11.2,9.4,35.0,

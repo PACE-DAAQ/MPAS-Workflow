@@ -1,0 +1,126 @@
+# ROUND SIX no-DA control, free run (drafted 2026-12-03, not yet launched). Baseline for r6_convmet_only / _oci:
+# nothing assimilated and the meteorology is NOT refreshed from GFS, so (r6_convmet_only - r6_ctl_free) is the
+# effect of conventional met DA on aerosol. Contrast r5_qfed_ctl, which reset its met to the GFS analysis every
+# cycle (updateATMVarsFromCold: true) and assimilated nothing.
+# Initialisation, same lineage as r5_qfed_ctl and every r6 suite: r5_spinup_chain_jul01_15 (6-h free chain from the
+# Jul 1 00Z GFS analysis + MERRA-2 chemistry, no met refresh) -> r5_nmc_jul15_aug31 (Jul 15-21 forecast-only
+# cycling, GFS met each cycle, chemistry carried) -> its CyclingFC/2024072018 6-h forecast valid 2024-07-21 00Z.
+# From there: 6-h forecast-only chain to 2024-08-31 18Z, each segment warm-started from the previous mpasout
+# (full met + chemistry + land + hydrometeors), with the r6 executable. Same model/emission configuration as the r6
+# scenarios (r5 final: QFED fire x2, Ch_DU 0.65, sea salt x2, Maring dust, v2.2.1 optics, daily SST).
+suite: ForecastOnlyCycle
+experiment:
+  name: r6_ctl_free
+workflow:
+  first cycle point: 20240720T18   # seed cycle: Forecast1 runs from the 2024-07-21 00Z first background
+  final cycle point: 20240831T18
+  max active cycle points: 4
+externalanalyses:
+  resource: GFS.PANDAC   # pre-processed 60 km init files: no RDA fetch, ungrib or init_atmosphere
+  resources:
+    GFS:
+      PANDAC:
+        60km:
+          directory: /glade/derecho/scratch/syha/ExternalAnalyses_shared/60km   # Jul 14 18Z-Jul 20 12Z copied from syha_spinup_cycle_jul15_20 on 2026-10-30; Jul 20 18Z-Sep 15 18Z archive
+firstbackground:
+  resource: PANDAC.GFS
+  resources:
+    PANDAC:
+      GFS:
+        60km:
+          directory: /glade/derecho/scratch/syha/pandac/syha_r5_nmc_jul15_aug31/CyclingFC/2024072018   # r5 NMC stream 6-h forecast valid 2024-07-21 00Z (first background of all r5/r6 suites)
+forecast:
+  IAU: false
+  updateATMVarsFromCold: false   # FREE: met carried from the previous 6-h forecast, never reset to GFS
+  post: []
+  updateSea: true
+  surfaceUpdateFile: /glade/campaign/ncar/nmmm0081/production_2024/fixed/x1.163842.sfc_update.daily.jul-sep2024.qc.nc
+  surfaceInputInterval: '24:00:00'
+  job:
+    defaults:
+      baseSeconds: 180    # 6-h forecast: 180 + 50 s per hour x 6 = 8 min (r5 measured max 5.35 min)
+      secondsPerForecastHR: 50
+      retry: 2*PT2M
+    60km:
+      baseSeconds: 180
+      secondsPerForecastHR: 50
+      nodes: 2
+      PEPerNode: 128
+extendedforecast:
+  execute: false
+  meanTimes:
+  ensTimes: None
+members:
+  n: 1
+observations:
+  resource: PANDACArchive
+model:
+  outerMesh: 60km
+  innerMesh: 60km
+  ensembleMesh: 60km
+  streams variant: cntl
+  biob emissions: qfed
+  anth emissions: cams
+  biog emissions: cams
+  do bburn prm: true
+  do frp: false
+  carry persistent hno3: true
+  carry land state: true
+  carry hydrometeors: true
+  online emission factors: true
+  dust emission factor: 1.0   # Ch_DU = 0.65 x 1.0 = 0.65
+  seasalt emission factor: 2.0
+  fire emission factor: 2.0   # open biomass burning x2
+  dust maring correction: true   # Maring et al. (2003) settling correction, gocartMPAS 9c0b8f21 (2026-10-29)
+  # plume-rise fixes for r6 (2026-12-03), read by model-exe-r6-pblsmold-diurnal (gocartMPAS 8e381f1d);
+  prm flamefrac factor: 1.6   # flaming fraction x1.6 (capped at 1)
+  prm smold pbl: true   # smoldering share spread through the boundary layer
+  prm firesize diurnal: true   # daily fire size scaled by the hourly QFED profile
+  prm smold zmin: 200.0   # smoldering spread through at least 200 m (night floor), SH 2026-12-04
+  # v2.2.1 optics tables (see OPTICS_FILES)
+  optics bc: optics_BC.v2.2.1.legacy.nc4
+  optics bc rrtmg: opticsBands_BC.v2.2.1.legacy.RRTMG.nc4
+  optics oc: optics_OC.v2.2.1.legacy.nc4
+  optics oc rrtmg: opticsBands_OC.v2.2.1.legacy.RRTMG.nc4
+  optics brc: optics_BR.v2.2.1.legacy.nc4
+  optics brc rrtmg: opticsBands_BR.v2.2.1.legacy.RRTMG.nc4
+  optics du: optics_DU.v2.2.1.legacy.nc4
+  optics du rrtmg: opticsBands_DU.v2.2.1.legacy.RRTMG.nc4
+  optics ss: optics_SS.v2.2.1.legacy.nc4
+  optics ss rrtmg: opticsBands_SS.v2.2.1.legacy.RRTMG.nc4
+  optics su: optics_SU.v2.2.1.legacy.nc4
+  optics su rrtmg: opticsBands_SU.v2.2.1.legacy.RRTMG.nc4
+  optics ni: optics_NI.v2.2.1.legacy.nc4
+  optics ni rrtmg: opticsBands_NI.v2.2.1.legacy.RRTMG.nc4
+  GraphInfoDir: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/pandac/MPAS_GRAPH
+  MPThompsonTablesDir: /glade/campaign/ncar/nmmm0081/input/mpas/MPThompsonTables
+  resources:
+    60km:
+      LSM: sf_noah
+emissions:
+  mode: prebuilt
+  prm source: finn
+build:
+  bundle compiler used: gnu-cray
+  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5pm_20261028/build   # r5 bundle + ufo InsituPM GOCART (8c40efce, a217f08e); oops/saber/vader/mpas-jedi/crtm identical to mpas_bundle_r5_20261027; AOD analysis bit-identical to it (2024-08-01 00Z, checked 2026-12-03)
+  forecast directory: /glade/derecho/scratch/syha/model-exe-r6-pblsmold-diurnal   # gocartMPAS 8e381f1d (r6/pbl-smoldering-diurnal-firesize-20261203): plume-rise fixes; bit for bit with -firesize-soaguard when the new switches are off
+  init directory: /glade/campaign/ncar/nmmm0081/production_2024/code/gocartMPAS-init-build
+  gocart emission directory: /glade/derecho/scratch/syha/Emissions_qfedlt/60km
+  gocart background lut directory: /glade/campaign/ncar/nmmm0081/input/initialization/gocart2g_bkg
+  gocart optics directory: /glade/work/syha/PACE/optics-tests/v221-20261025/model-cdf5-tables-20261026-1242
+  prm area directory: /glade/campaign/ncar/nmmm0081/input/Emissions/PRM
+  prm area file: FINNv2.5.1_modvrs_nrt_MOZART_{{year}}_{{grid}}.static_daily_jul01-sep30.nc
+  emission period: 20240701-20240930
+  forecast environment script: /glade/campaign/ncar/nmmm0081/production_2024/workflow/forecast_environment.csh
+initic:
+  chemistry mode: prebuilt
+  chemistry prebuilt directory: /glade/campaign/ncar/nmmm0081/production_2024/ChemIC/{{thisValidDate}}
+hpc:
+  CriticalAccount: NMMM0087
+  CriticalQueue: main
+  CriticalPriority: regular   # SH 2026-12-04: all r6 jobs in the regular queue
+  NonCriticalAccount: NMMM0087
+  NonCriticalQueue: main
+  NonCriticalPriority: regular   # forecasts regular (house rule)
+  SingleProcAccount: NMMM0087
+  SingleProcQueue: casper@casper-pbs

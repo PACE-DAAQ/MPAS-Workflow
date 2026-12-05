@@ -113,10 +113,12 @@ conda activate """ + conda + """
       members = '''+placeholdertask+'''
       limit = '''+str(self.c['workflow']['max concurrent placeholder tasks'])]
 
+    self._xtriggers = []
     for k in self.dependencyComponents:
       self._dependencies += ['''
     # '''+ k]
       self._dependencies += self.c[k]._dependencies
+      self._xtriggers += getattr(self.c[k], '_xtriggers', [])
 
     for k in self.taskComponents:
       self._tasks += ['''
@@ -128,6 +130,7 @@ conda activate """ + conda + """
     suiteSpec = [
       'bin',
       'config',
+      'lib',
       'scenarios',
       self.suiteFileName,
       'test',
@@ -138,6 +141,9 @@ conda activate """ + conda + """
       self.__msg(' '.join(cmd), level=self.MSG_DEBUG)
       sub = subprocess.run(cmd)
 
+    if os.getenv('MPASWF_NO_SUBMIT'):
+      print('MPASWF_NO_SUBMIT set: experiment generated in '+scriptDir+', not installed or played (r6 conv-met hand-off, 2026-11-13)')
+      return
     cmd = ['./submit.csh']
     self.__msg(' '.join(cmd), level=self.MSG_DEBUG)
     sub = subprocess.run(cmd)
@@ -173,6 +179,9 @@ conda activate """ + conda + """
   [[queues]]
 '''+''.join(self._queues)+'''
 
+'''+(('''
+  [[xtriggers]]'''+''.join(self._xtriggers)+'''
+''') if self._xtriggers else '')+'''
   [[graph]]
 '''+''.join(self._dependencies)+'''
 

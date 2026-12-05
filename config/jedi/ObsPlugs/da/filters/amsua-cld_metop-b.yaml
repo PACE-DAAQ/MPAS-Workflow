@@ -5,7 +5,7 @@
     threshold: 3
     <<: *multiIterationFilter
 #  - filter: Gaussian Thinning
-#    horizontal_mesh: {{RADTHINDISTANCE}}
+#    horizontal_mesh: {{METTHINDISTANCE}}
 #    action:
 #      name: reduce obs space
 #  - filter: GOMsaver

@@ -75,9 +75,16 @@ class Routing(unittest.TestCase):
                 if role == 'central':
                     self.assertIsNone(out['inventories'])
                     self.assertEqual(out['dust_factor'], .4)
+                    self.assertIn('config_gocart2G_Ch_DU = 0.26', nl.read_text())
                     self.assertNotIn('biobEmissions', cfg.read_text())
                 else:
                     self.assertEqual(out['inventories']['biob'], BIOB[(member-1)%4])
-                self.assertEqual(nl.read_text().count('config_gocart2G_dust_emission_factor'), 1)
+                # The r5 gocartMPAS executable reads the dust factor as Ch_DU (0.65 per unit factor).
+                text = nl.read_text()
+                self.assertEqual(text.count('config_gocart2G_Ch_DU'), 1)
+                self.assertNotIn('config_gocart2G_dust_emission_factor', text)
+                # fire and Maring lines are written only when requested
+                self.assertNotIn('config_gocart2G_fire_emission_factor', text)
+                self.assertNotIn('config_gocart2G_dust_maring', text)
 
 if __name__ == '__main__': unittest.main()

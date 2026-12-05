@@ -30,13 +30,39 @@ def read_members(path, count):
     return rows
 
 
-def render_namelist(path, dust, seasalt):
+def render_namelist(path, dust, seasalt, fire=1.0, maring=False):
     p = Path(path)
     content = p.read_text()
     for name, value in [('dust', dust), ('seasalt', seasalt)]:
-        key = f'config_gocart2G_{name}_emission_factor'
+        # The executable reads dust as Ch_DU (0.65 = dust factor 1.0), not dust_emission_factor.
+        key = 'config_gocart2G_Ch_DU' if name == 'dust' else 'config_gocart2G_seasalt_emission_factor'
+        scale = 0.65 if name == 'dust' else 1.0
         pattern = rf'(?im)^\s*{key}\s*=.*$'
-        line = f'    {key} = {factor(value):.17g}'
+        line = f'    {key} = {scale * factor(value):.6g}'
+        if re.search(pattern, content):
+            content = re.sub(pattern, line, content)
+        else:
+            content, n = re.subn(r'(?im)^\s*&chemistry\s*$', lambda m: m[0] + '\n' + line, content)
+            if n != 1:
+                raise ValueError('expected exactly one &chemistry namelist group')
+    # Fire factor is written only when it differs from 1, so default suites keep
+    # a namelist identical to the one generated before this option existed.
+    if factor(fire) != 1.0:
+        key = 'config_gocart2G_fire_emission_factor'
+        pattern = rf'(?im)^\s*{key}\s*=.*$'
+        line = f'    {key} = {factor(fire):.6g}'
+        if re.search(pattern, content):
+            content = re.sub(pattern, line, content)
+        else:
+            content, n = re.subn(r'(?im)^\s*&chemistry\s*$', lambda m: m[0] + '\n' + line, content)
+            if n != 1:
+                raise ValueError('expected exactly one &chemistry namelist group')
+    # The Maring switch is written only when requested, so default suites keep
+    # a namelist identical to the one generated before this option existed.
+    if maring:
+        key = 'config_gocart2G_dust_maring'
+        pattern = rf'(?im)^\s*{key}\s*=.*$'
+        line = f'    {key} = true'
         if re.search(pattern, content):
             content = re.sub(pattern, line, content)
         else:
@@ -54,10 +80,13 @@ def main():
     parser.add_argument('--role', choices=['central', 'ensemble'], default='central')
     parser.add_argument('--dust', required=True)
     parser.add_argument('--seasalt', required=True)
+    parser.add_argument('--fire', default='1.0')
+    parser.add_argument('--maring', default='False', help='True writes config_gocart2G_dust_maring = true')
     parser.add_argument('--namelist')
     parser.add_argument('--csh')
     args = parser.parse_args()
     dust, seasalt = factor(args.dust), factor(args.seasalt)
+    fire = factor(args.fire)
     row = None
     if args.role == 'ensemble' and args.table:
         rows = read_members(args.table, args.count)
@@ -69,14 +98,16 @@ def main():
     factor(dust)
     factor(seasalt)
     if args.csh:
-        lines = [f'set selectedDustFactor = {dust:.17g}', f'set selectedSeasaltFactor = {seasalt:.17g}']
+        lines = [f'set selectedDustFactor = {dust:.17g}', f'set selectedSeasaltFactor = {seasalt:.17g}',
+                 f'set selectedFireFactor = {fire:.17g}']
         if row is not None:
             lines += [f'set {key}Emissions = {row[key]}' for key in ['anth', 'biob', 'biog']]
         Path(args.csh).write_text('\n'.join(lines) + '\n')
         Path(args.csh + '.json').write_text(json.dumps(dict(role=args.role, member=args.member,
-            table=args.table, inventories=row, dust_factor=dust, seasalt_factor=seasalt), indent=2))
+            table=args.table, inventories=row, dust_factor=dust, seasalt_factor=seasalt, fire_factor=fire), indent=2))
     if args.namelist:
-        render_namelist(args.namelist, dust, seasalt)
+        maring = str(args.maring).strip().lower() in ('true', '1', 'yes')
+        render_namelist(args.namelist, dust, seasalt, fire, maring)
 
 
 if __name__ == '__main__':

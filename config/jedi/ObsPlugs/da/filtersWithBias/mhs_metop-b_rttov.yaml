@@ -16,7 +16,7 @@
       channels: *mhs_metop-b_channels
 
   - filter: Gaussian_Thinning
-    horizontal_mesh: {{RADTHINDISTANCE}}
+    horizontal_mesh: {{METTHINDISTANCE}}
     action:
       name: reduce obs space
 

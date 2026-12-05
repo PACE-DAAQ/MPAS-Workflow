@@ -108,6 +108,12 @@ class EnKF(Component):
     # distance (km) used for the Gaussian Thinning filter for all radiance-based observations
     'radianceThinningDistance': [145.0, float],
 
+    ## metThinningDistance
+    # distance (km) for the Gaussian Thinning filter of the meteorological satellite observers (microwave
+    # AMSU-A/MHS/ATMS, clear- and all-sky, and satellite winds); plugs use {{METTHINDISTANCE}}.
+    # Negative (default) = same as radianceThinningDistance, which then applies to every thinned observer.
+    'metThinningDistance': [-1.0, float],
+
     ## retainObsFeedback
     # whether to retain the observation feedback files (obs, geovals, ydiag)
     'retainObsFeedback': [True, bool],

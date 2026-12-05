@@ -96,6 +96,12 @@ observations:
         amsua-cld_n15: amsua_n15
         amsua-cld_n18: amsua_n18
         amsua-cld_n19: amsua_n19
+        amsua-cld_metop-c: amsua_metop-c   # all-sky observers read the clear-sky IODA files
+        mhs-cld_metop-a: mhs_metop-a
+        mhs-cld_metop-b: mhs_metop-b
+        mhs-cld_metop-c: mhs_metop-c
+        mhs-cld_n18: mhs_n18
+        mhs-cld_n19: mhs_n19
         abi-clr_g16: abi_g16
         ahi-clr_himawari8: ahi_himawari8
         viirs_aod_db_npp: viirs_aod_db_npp-thinned0p8 # Thinned
@@ -113,6 +119,18 @@ observations:
         spexone_remotap_pace_aod_r4: spexone_remotap_pace_aod_v4   # polar_new: raw v4 RemoTAP, 20-km thinning, 550 nm (ch8) active
         spexone_fmapol_pace_aod: spexone_fmapol_pace_aod_v4
         spexone_fmapol_pace_aod_r4: spexone_fmapol_pace_aod_v4   # round four polar: raw v4 files, 548 nm active
+        oci_uaa_pace_aod_bc: oci_uaa_pace_aod_bc   # round two: 550 nm bias-corrected copies (obs_bc/)
+        oci_uaa_pace_aod_bc_r3: oci_uaa_pace_aod_bc   # round three: same corrected files, new stepwise obs error
+        openaq_pm25_gocart: openaq_sfcpm   # r6: OpenAQ PM2.5 through the GOCART InsituPM operator, same files
+        openaq_pm10_gocart: openaq_sfcpm   # r6: OpenAQ PM10 through the GOCART InsituPM operator, same files
+        openaq_pm25_gocart_r6: openaq_sfcpm   # r6 coupled suites: PM2.5 with the Desroziers-based error floor, same files
+        oci_uaa_pace_aod_raw_r4_land: oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants
+        oci_uaa_pace_aod_multiwl_ocean4: oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants
+        oci_uaa_pace_aod_multiwl_ocean4_corrR: oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants
+        oci_uaa_pace_aod_multiwl_bc: oci_uaa_pace_aod_bc3   # multiwl round two: 354+550 land-corrected copies (obs_bc/)
+        harp2_fmapol_pace_aod_bc: harp2_fmapol_pace_aod_bc      # round two: land-corrected 549 nm, surfaceQualifier repaired (obs_bc/)
+        harp2_fmapol_pace_aod_h1: harp2_fmapol_pace_aod_v4      # pilot H1: raw magnitude, retuned error
+        spexone_remotap_pace_aod_r5: spexone_remotap_pace_aod_v4   # r5 pace variant: 440/550/870 active, PreQC 0 only, 20 km
 
       IODADirectory:
         da:
@@ -178,6 +196,12 @@ observations:
           modis_terra_aod:  /glade/campaign/ncar/nmmm0081/input/obs/modis_terra_aod
           viirs_aod_db_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
           viirs_aod_db_n20_r4: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
+          oci_uaa_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc
+          oci_uaa_pace_aod_bc_r3: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc
+          oci_uaa_pace_aod_raw_r4_land: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
+          oci_uaa_pace_aod_multiwl_ocean4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
+          oci_uaa_pace_aod_multiwl_ocean4_corrR: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
+          oci_uaa_pace_aod_multiwl_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc3
           viirs_aod_dt_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_dt_n20-thinned0p8
           viirs_aod_db_npp: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_npp-thinned0p8
           viirs_aod_dt_npp: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_dt_npp-thinned0p8
@@ -190,9 +214,15 @@ observations:
           spexone_fmapol_pace_aod_r4: /glade/campaign/ncar/nmmm0081/input/obs/spexone_fmapol_pace_aod_v4
           aeronet_l15_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l15_aod
           aeronet_l20_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l20_aod   # AERONET Level 2.0, monitoring only; correct channel order
+          harp2_fmapol_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/harp2_fmapol_pace_aod_bc
+          harp2_fmapol_pace_aod_h1: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
+          spexone_remotap_pace_aod_r5: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
 
           ## surface PM
           openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
+          openaq_pm25_gocart: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
+          openaq_pm10_gocart: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
+          openaq_pm25_gocart_r6: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
 
         hofx:
           ## anchor
@@ -254,6 +284,12 @@ observations:
           modis_terra_aod:  /glade/campaign/ncar/nmmm0081/input/obs/modis_terra_aod
           viirs_aod_db_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
           viirs_aod_db_n20_r4: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_n20-thinned0p8
+          oci_uaa_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc
+          oci_uaa_pace_aod_bc_r3: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc
+          oci_uaa_pace_aod_raw_r4_land: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
+          oci_uaa_pace_aod_multiwl_ocean4: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
+          oci_uaa_pace_aod_multiwl_ocean4_corrR: /glade/campaign/ncar/nmmm0081/input/obs/oci_uaa_pace_aod   # 2026-10-31 multi-wavelength review variants (same raw OCI files)
+          oci_uaa_pace_aod_multiwl_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/oci_uaa_pace_aod_bc3
           viirs_aod_dt_n20: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_dt_n20-thinned0p8
           viirs_aod_db_npp: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_db_npp-thinned0p8
           viirs_aod_dt_npp: /glade/campaign/ncar/nmmm0081/input/obs/viirs_aod_dt_npp-thinned0p8
@@ -266,6 +302,9 @@ observations:
           spexone_fmapol_pace_aod_r4: /glade/campaign/ncar/nmmm0081/input/obs/spexone_fmapol_pace_aod_v4
           aeronet_l15_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l15_aod
           aeronet_l20_aod: /glade/campaign/ncar/nmmm0081/input/obs/aeronet_l20_aod   # AERONET Level 2.0, monitoring only; correct channel order
+          harp2_fmapol_pace_aod_h1: /glade/campaign/ncar/nmmm0081/input/obs/harp2_fmapol_pace_aod_v4
+          harp2_fmapol_pace_aod_bc: /glade/derecho/scratch/syha/pace_cycling_2024/obs_bc/harp2_fmapol_pace_aod_bc
+          spexone_remotap_pace_aod_r5: /glade/campaign/ncar/nmmm0081/input/obs/spexone_remotap_pace_aod_v4
 
           ## surface PM
           openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm

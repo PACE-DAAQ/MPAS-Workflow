@@ -1,0 +1,140 @@
+  obs filters:
+  - filter: PreQC
+    maxvalue: 1
+  - filter: Domain Check
+    where:
+    - variable:
+        name: latitude@MetaData
+      minvalue: -70
+      maxvalue: 70
+  - filter: Bounds Check
+    filter variables:
+    - name: aerosolOpticalDepth
+      channels: 1-9
+    minvalue: 0
+    maxvalue: 4.9
+    action:
+      name: reject
+  # MULTI-WAVELENGTH ROUND THREE: ch4 (550 nm) uses EXACTLY the same land-corrected
+  # ObsValue and surface-dependent stepwise error model as the OCI550 production.
+  # Ch1 (354 nm) retains its land correction and wavelength-specific error; ch6 (870 nm)
+  # remains uncorrected with its wavelength-specific error.
+  - filter: Perform Action
+    filter variables:
+    - name: aerosolOpticalDepth
+      channels: 1,6
+    where:
+    - variable:
+        name: MetaData/surfaceQualifier
+      is_in: 1
+    action:
+      name: assign error
+      error function:
+        name: ObsFunction/ObsErrorModelRamp
+        channels: 1,6
+        options:
+          channels: 1,6
+          xvar:
+            name: ObsValue/aerosolOpticalDepth
+            channels: 1,6
+          x0: [0.02, 0.02]
+          x1: [3.0, 3.0]
+          err0: [0.04, 0.03]
+          err1: [0.81, 1.61]
+  - filter: Perform Action
+    filter variables:
+    - name: aerosolOpticalDepth
+      channels: 1,6
+    where:
+    - variable:
+        name: MetaData/surfaceQualifier
+      is_in: 0
+    action:
+      name: assign error
+      error function:
+        name: ObsFunction/ObsErrorModelRamp
+        channels: 1,6
+        options:
+          channels: 1,6
+          xvar:
+            name: ObsValue/aerosolOpticalDepth
+            channels: 1,6
+          x0: [0.10, 0.08]
+          x1: [3.0, 3.0]
+          err0: [0.03, 0.02]
+          err1: [0.89, 0.63]
+  - filter: Perform Action
+    filter variables:
+    - name: aerosolOpticalDepth
+      channels: 4
+    where:
+    - variable:
+        name: MetaData/surfaceQualifier
+      is_in: 1
+    action:
+      name: assign error
+      error function:
+        name: ObsFunction/ObsErrorModelStepwiseLinear
+        options:
+          xvar:
+            name: ObsValue/aerosolOpticalDepth
+            channels: 4
+          xvals: [0.0, 0.0355, 0.0732, 0.1405, 0.2418, 0.3646, 0.514, 0.6877, 0.8828, 1.2005, 1.8005, 2.1601, 4.9]
+          errors: [0.02, 0.0282, 0.0319, 0.0546, 0.09, 0.1294, 0.1943, 0.2941, 0.399, 0.5402, 0.8102, 0.972, 2.205]
+  - filter: Perform Action
+    filter variables:
+    - name: aerosolOpticalDepth
+      channels: 4
+    where:
+    - variable:
+        name: MetaData/surfaceQualifier
+      is_in: 0
+    action:
+      name: assign error
+      error function:
+        name: ObsFunction/ObsErrorModelStepwiseLinear
+        options:
+          xvar:
+            name: ObsValue/aerosolOpticalDepth
+            channels: 4
+          xvals: [0.0, 0.0467, 0.0781, 0.1407, 0.2393, 0.3608, 0.5149, 0.6823, 0.8755, 1.172, 1.7192, 2.4532, 4.9]
+          errors: [0.02, 0.0208, 0.02, 0.0387, 0.0806, 0.1223, 0.1586, 0.2119, 0.3204, 0.5092, 0.8099, 1.5931, 3.0]
+  - filter: Gaussian Thinning
+    horizontal_mesh: {{RADTHINDISTANCE}}
+    # select_mean (superobbing) OFF: it rejected 100% of superobs, 0 obs assimilated (2026-09-28)
+    action:
+      name: reduce obs space
+  # superobbing (select_mean) can leave missing values in the reduced obs space;
+  # flag them before any Background Check, whose applyFilter asserts on missing obs.
+  - filter: Bounds Check
+    filter variables:
+    - name: aerosolOpticalDepth
+      channels: 1,4,6
+    minvalue: 0
+    maxvalue: 4.9
+    action:
+      name: reject
+  # gross-error check against the assigned error, before any inflation
+  - filter: Background Check
+    filter variables:
+    - name: aerosolOpticalDepth
+      channels: 1,4,6
+    threshold: 4.0
+    action:
+      name: reject
+  # 3-sigma background check: inflate the obs error x3 where |O-B| > 3 sigma
+  - filter: Background Check
+    filter variables:
+    - name: aerosolOpticalDepth
+      channels: 1,4,6
+    threshold: 3.0
+    action:
+      name: inflate error
+      inflation factor: 3.0
+  # Multi-wavelength: 354 (ch1), 550 (ch4) and 870 nm (ch6) contribute to the analysis; the others are monitored.
+  - filter: Perform Action
+    filter variables:
+    - name: aerosolOpticalDepth
+      channels: 2,3,5,7,8,9
+    action:
+      name: passivate
