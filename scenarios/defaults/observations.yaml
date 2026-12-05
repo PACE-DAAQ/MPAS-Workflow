@@ -116,6 +116,7 @@ observations:
         mhs-cld-r6_metop-b: mhs_metop-b
         gnssrorefncep-r6: gnssro
         gnssrorefncep-r6b: gnssro
+        satwnd-r6: satwnd
         mhs-cld-r6_metop-c: mhs_metop-c
         sondes-r6: sondes
         aircraft-r6: aircraft
@@ -156,6 +157,7 @@ observations:
           gnssrorefncep-r6b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           mhs-cld-r6_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           ascat: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          satwnd-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           profiler: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           amsua-r6_n15: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           amsua-r6_n18: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs

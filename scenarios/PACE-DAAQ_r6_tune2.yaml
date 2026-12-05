@@ -13,7 +13,7 @@
 # r6_tune2 (2026-12-05): 5-day met-only tuning run, 2024-07-21 00Z to 07-25 18Z. r6_met as tuned on r6_met_tune (-r6
 # observers, VarBC warm start) plus GNSS-RO refractivity variant r6b (unscaled NCEP errors, rejected below 1 km,
 # x1.3 at 13-20 km, x1.25 at 20-30 km), clear-sky ATMS n20/npp (2018 VarBC; 2024 IODA converted from GDAS BUFR
-# with bufr2ioda), all-sky MHS metop-c (cold-start VarBC), ASCAT (120 km thinning) and wind profilers. Ensemble B:
+# with bufr2ioda), satellite winds thinned at 60 km (satwnd-r6), all-sky MHS metop-c (cold-start VarBC), ASCAT (120 km thinning) and wind profilers. Ensemble B:
 # the 30 six-hour r6_cyc members as r6_met_tune (no ensemble marker wait).
 experiment:
   name: r6_tune2
@@ -147,6 +147,7 @@ observations:
           profiler: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           atms_n20: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
           atms_npp: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
+          satwnd-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           sondes-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           aircraft-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           # 2024 AMSU-A/MHS; the all-sky observers read the same files (IODAPrefix amsua-cld_<sat> -> amsua_<sat>)
@@ -182,7 +183,7 @@ variational:
   - aircraft-r6
   - sondes-r6
   - sfc
-  - satwnd
+  - satwnd-r6   # 60 km thinning (tune2)
   - gnssrorefncep-r6b
   - ascat
   - profiler
