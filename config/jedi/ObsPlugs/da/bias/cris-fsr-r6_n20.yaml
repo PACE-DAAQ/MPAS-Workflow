@@ -1,5 +1,5 @@
-# cold-start VarBC (no 2018 coefficients for this sensor)
   obs bias:
+    input file: {{biasCorrectionDir}}/satbias_cris-fsr-r6_n20.h5
     output file: {{OutDBDir}}{{MemberDir}}/satbias_cris-fsr-r6_n20.h5
     variational bc:
       predictors:
@@ -23,6 +23,7 @@
       step size: 1.0e-4
       largest analysis variance: 10000.0
       prior:
+        input file: {{biasCorrectionDir}}/satbias_cov_cris-fsr-r6_n20.h5
         inflation:
           ratio: 1.1
           ratio for small dataset: 2.0
