@@ -70,6 +70,39 @@ def render(path, flamefrac_factor, smold_pbl, firesize_diurnal, smold_zmin=0.0):
     namelist.write_text(content)
 
 
+def expected_options(flamefrac_factor, smold_pbl, firesize_diurnal, smold_zmin):
+    """The namelist lines render() must have written for these settings, as {key: value}."""
+    expected = {}
+    if flamefrac_factor != 1.0:
+        expected['config_prm_flamefrac_factor'] = flamefrac_factor
+    if smold_pbl:
+        expected['config_prm_smold_pbl'] = 'true'
+    if firesize_diurnal:
+        expected['config_prm_firesize_diurnal'] = 'true'
+    if smold_zmin != 0.0:
+        expected['config_prm_smold_zmin'] = smold_zmin
+    return expected
+
+
+def check(path, flamefrac_factor, smold_pbl, firesize_diurnal, smold_zmin=0.0):
+    """Return the list of requested options that are missing or wrong in the namelist file."""
+    content = Path(path).read_text()
+    problems = []
+    for key, value in expected_options(flamefrac_factor, smold_pbl, firesize_diurnal, smold_zmin).items():
+        match = re.search(rf'(?im)^\s*{key}\s*=\s*(\S+)', content)
+        if match is None:
+            problems.append(f'{key} missing (expected {value})')
+            continue
+        found = match.group(1)
+        if isinstance(value, float):
+            ok = abs(float(found) - value) < 1e-6 * max(1.0, abs(value))
+        else:
+            ok = found.lower() == value
+        if not ok:
+            problems.append(f'{key} = {found} (expected {value})')
+    return problems
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--namelist', required=True)
@@ -77,9 +110,17 @@ def main():
     parser.add_argument('--smold-pbl', default='False')
     parser.add_argument('--firesize-diurnal', default='False')
     parser.add_argument('--smold-zmin', default='0.0')
+    parser.add_argument('--check', action='store_true',
+                        help='do not write; exit 1 if any requested option is missing or wrong in the namelist')
     args = parser.parse_args()
-    render(args.namelist, positive_factor(args.flamefrac_factor), as_bool(args.smold_pbl),
-           as_bool(args.firesize_diurnal), nonnegative(args.smold_zmin))
+    settings = (positive_factor(args.flamefrac_factor), as_bool(args.smold_pbl),
+                as_bool(args.firesize_diurnal), nonnegative(args.smold_zmin))
+    if args.check:
+        problems = check(args.namelist, *settings)
+        for problem in problems:
+            print(f'prm_namelist check: {problem}')
+        raise SystemExit(1 if problems else 0)
+    render(args.namelist, *settings)
 
 
 if __name__ == '__main__':

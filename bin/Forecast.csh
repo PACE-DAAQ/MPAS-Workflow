@@ -563,14 +563,23 @@ sed -i 's@PRMfrpFlag@'${prmFRP}'@' $NamelistFile
 set prmFlamefrac = 1.0
 set prmSmold = False
 set prmDiurnal = False
-set prmSmoldZmin = 0.0
+# The local names must differ from the environment names set in config/auto/model.csh: in tcsh a
+# shell variable hides an environment variable of the same name, so "set prmSmoldZmin = 0.0" would make
+# $prmSmoldZmin read 0.0 even when the scenario sets 200.
+set prmZminArg = 0.0
 if ( $?prmFlamefracFactor ) set prmFlamefrac = "$prmFlamefracFactor"
 if ( $?prmSmoldPbl ) set prmSmold = "$prmSmoldPbl"
 if ( $?prmFiresizeDiurnal ) set prmDiurnal = "$prmFiresizeDiurnal"
-if ( $?prmSmoldZmin ) set prmSmoldZmin = "$prmSmoldZmin"
-python3 ${mainScriptDir}/tools/prm_namelist.py --namelist $NamelistFile --flamefrac-factor $prmFlamefrac --smold-pbl $prmSmold --firesize-diurnal $prmDiurnal --smold-zmin $prmSmoldZmin
+if ( $?prmSmoldZmin ) set prmZminArg = "$prmSmoldZmin"
+python3 ${mainScriptDir}/tools/prm_namelist.py --namelist $NamelistFile --flamefrac-factor $prmFlamefrac --smold-pbl $prmSmold --firesize-diurnal $prmDiurnal --smold-zmin $prmZminArg
 if ( $status != 0 ) then
   echo "ERROR: plume-rise namelist generation failed" > ./FAIL
+  exit 1
+endif
+# check that every requested non-default plume-rise option reached the namelist
+python3 ${mainScriptDir}/tools/prm_namelist.py --check --namelist $NamelistFile --flamefrac-factor $prmFlamefrac --smold-pbl $prmSmold --firesize-diurnal $prmDiurnal --smold-zmin $prmZminArg
+if ( $status != 0 ) then
+  echo "ERROR: plume-rise options missing from $NamelistFile" > ./FAIL
   exit 1
 endif
 if ( $?selectedDustFactor ) then
