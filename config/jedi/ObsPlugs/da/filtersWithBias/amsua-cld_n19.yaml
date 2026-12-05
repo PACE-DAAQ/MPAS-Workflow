@@ -171,3 +171,17 @@
       name: reduce obs space
 #  - filter: GOMsaver
 #    filename: {{OutDBDir}}{{MemberDir}}/{{geoPrefix}}_amsua-cld_n19.nc4
+#  Diagnostic only (no effect on QC or errors): save the symmetric cloud liquid water used by the error ramp,
+#  so that the ramp can be refitted from the obs feedback files.
+  - filter: Variable Assignment
+    defer to post: true
+    assignments:
+    - name: DerivedMetaData/clwSymmetric
+      type: float
+      function:
+        name: ObsFunction/CLWRetSymmetricMW
+        options:
+          clwret_ch238: 1
+          clwret_ch314: 2
+          clwret_types: [ObsValue, HofX]
+          bias_application: ObsValue
