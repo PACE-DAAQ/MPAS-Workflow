@@ -147,6 +147,21 @@ observations:
 
       IODADirectory:
         da:
+          # r6 observer variants (tuned errors): 2024 archive
+          aircraft-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          sondes-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          gnssrorefncep-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-r6_n15: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-r6_n18: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-r6_n19: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-r6_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-r6_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld-r6_n15: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld-r6_n18: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld-r6_n19: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld-r6_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          mhs-cld-r6_n19: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          mhs-cld-r6_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           ##anchor
           #aircraft: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/obsiodav3_intScanP_20230927/2018/conv_obs
           aircraft: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
