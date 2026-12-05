@@ -102,6 +102,21 @@ observations:
         mhs-cld_metop-c: mhs_metop-c
         mhs-cld_n18: mhs_n18
         mhs-cld_n19: mhs_n19
+        # r6 observer variants (tuned errors, same IODA files)
+        amsua-r6_n15: amsua_n15
+        amsua-r6_n18: amsua_n18
+        amsua-r6_n19: amsua_n19
+        amsua-r6_metop-b: amsua_metop-b
+        amsua-r6_metop-c: amsua_metop-c
+        amsua-cld-r6_n15: amsua_n15
+        amsua-cld-r6_n18: amsua_n18
+        amsua-cld-r6_n19: amsua_n19
+        amsua-cld-r6_metop-b: amsua_metop-b
+        mhs-cld-r6_n19: mhs_n19
+        mhs-cld-r6_metop-b: mhs_metop-b
+        gnssrorefncep-r6: gnssro
+        sondes-r6: sondes
+        aircraft-r6: aircraft
         abi-clr_g16: abi_g16
         ahi-clr_himawari8: ahi_himawari8
         viirs_aod_db_npp: viirs_aod_db_npp-thinned0p8 # Thinned
