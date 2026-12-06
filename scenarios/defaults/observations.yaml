@@ -116,6 +116,10 @@ observations:
         mhs-cld-r6_metop-b: mhs_metop-b
         gnssrorefncep-r6: gnssro
         gnssrorefncep-r6b: gnssro
+        atms-r6_n20: atms_n20
+        atms-r6_npp: atms_npp
+        atms-r6_n21: atms_n21
+        cris-fsr-r6_n21: cris_n21
         iasi-r6_metop-b: iasi_metop-b
         iasi-r6_metop-c: iasi_metop-c
         cris-fsr-r6_n20: cris_n20
@@ -160,6 +164,10 @@ observations:
           gnssrorefncep-r6b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           mhs-cld-r6_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           ascat: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          atms-r6_n20: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
+          atms-r6_npp: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
+          atms-r6_n21: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
+          cris-fsr-r6_n21: /glade/derecho/scratch/syha/pace_cycling_2024/obs_cris_2024
           iasi-r6_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           iasi-r6_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           cris-fsr-r6_n20: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
