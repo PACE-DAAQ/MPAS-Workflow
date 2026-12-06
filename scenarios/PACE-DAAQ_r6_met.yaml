@@ -118,8 +118,8 @@ model:
       LSM: sf_noah
 observations:
   resource: PANDACArchive
-  initialVARBCcoeff: /glade/derecho/scratch/syha/pace_cycling_2024/satbias_r6_met_tune_2024072518   # VarBC warm start: r6_met_tune coefficients after 20 cycles (all-sky AMSU-A prior variances x4), see README.txt there
-  fixedTlapmeanCov: /glade/campaign/mmm/parc/jban/pandac_common/obs/satbias/2018
+  initialVARBCcoeff: /glade/derecho/scratch/syha/pace_cycling_2024/satbias_r6_tune3_init   # r6_met_tune warm start for the -r6 observers, GDAS 2024-07-20 18Z for ATMS/IASI/CrIS/MHS metop-c (README.txt there)
+  fixedTlapmeanCov: /glade/derecho/scratch/syha/pace_cycling_2024/tlapmean_r6_tune3   # 2018 lapse-rate means + GDAS values for the new radiances
   CRTMTABLES: /glade/work/syha/PACE/crtm_coeffs_r5_v221/
   resources:
     PANDACArchive:
@@ -135,10 +135,29 @@ observations:
       - amsua-cld-r6_metop-b
       - mhs-cld-r6_n19
       - mhs-cld-r6_metop-b
+      - mhs-cld-r6_metop-c
+      - atms-r6_n20
+      - atms-r6_npp
+      - atms-r6_n21
+      - iasi-r6_metop-b
+      - iasi-r6_metop-c
+      - cris-fsr-r6_n20
+      - cris-fsr-r6_n21
       IODADirectory:
         da:
           openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
-          gnssrorefncep-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs   # default map points at the 2018 archive
+          gnssrorefncep-r6b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs   # default map points at the 2018 archive
+          mhs-cld-r6_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          ascat: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          profiler: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          satwnd-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          iasi-r6_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          iasi-r6_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          cris-fsr-r6_n20: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          atms-r6_n20: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
+          atms-r6_npp: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
+          atms-r6_n21: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
+          cris-fsr-r6_n21: /glade/derecho/scratch/syha/pace_cycling_2024/obs_cris_2024
           sondes-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           aircraft-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           # 2024 AMSU-A/MHS; the all-sky observers read the same files (IODAPrefix amsua-cld_<sat> -> amsua_<sat>)
@@ -173,14 +192,18 @@ variational:
   # (2024-07-21 00Z) reads the GEFS-based reference ensemble and does not wait.
   ensembleReadyFile: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_1_da_view/{{prevDateTime}}/COMPLETE'
   ensembleReadyFrom: '2024072106'
+  # tune3 observing system (2026-12-06): r6b GNSS-RO, ASCAT, profilers, satwnd at 60 km, ATMS n20/npp/n21, MHS metop-c,
+  # IASI metop-b/c, CrIS-FSR n20/n21 (no CrIS npp in the 2024 GDAS BUFR). Error values: tune2/tune3 refits in the plugs.
   # -r6 observers (2026-12-05): r6 variants of the plugs with the errors tuned on r6_met_tune (see the note at the
   # top of each variant plug); same observations and QC otherwise
   observers:
   - aircraft-r6
   - sondes-r6
   - sfc
-  - satwnd
-  - gnssrorefncep-r6
+  - satwnd-r6   # 60 km thinning (tune2/tune3)
+  - gnssrorefncep-r6b   # unscaled NCEP errors, rejected below 1 km, x1.3 at 13-20 km, x1.25 at 20-30 km
+  - ascat
+  - profiler
   # microwave radiances: clear-sky AMSU-A temperature sounding channels (5-9) and all-sky AMSU-A window channels
   # (1,3,4,15; metop-b 1,3,4) for the satellites with 2018 cloudy VarBC coefficients; MHS all-sky only (the
   # clear-sky mhs observers use the same channels 3-5 and would count the clear scenes twice); metop-c clear-sky only
@@ -195,6 +218,14 @@ variational:
   - amsua-cld-r6_metop-b
   - mhs-cld-r6_n19
   - mhs-cld-r6_metop-b
+  - mhs-cld-r6_metop-c
+  - atms-r6_n20
+  - atms-r6_npp
+  - atms-r6_n21
+  - iasi-r6_metop-b
+  - iasi-r6_metop-c
+  - cris-fsr-r6_n20
+  - cris-fsr-r6_n21
   - aeronet_l20_aod
   monitors:
   - aeronet_l20_aod
@@ -207,7 +238,7 @@ variational:
           nodes: 4
           PEPerNode: 64   # 256 tasks total: local BUMP files are for 256 tasks; 2x128 OOM'd with the 60-member pool (Jul 21 test)
           memory: 235GB
-          baseSeconds: 1800   # 1200 s (conv obs) + cloudy CRTM radiances; retune after the smoke test
+          baseSeconds: 2400   # tune3 observing system (IASI/CrIS/ATMS add about 15-20 %)
           secondsPerEnVarMember: 10
   covariance:
     60km:
