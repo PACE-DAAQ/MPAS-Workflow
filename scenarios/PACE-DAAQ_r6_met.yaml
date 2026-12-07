@@ -232,11 +232,13 @@ variational:
   radianceThinningDistance: 30.0   # AOD and other thinned observers
   metThinningDistance: 120.0   # microwave radiances (clear- and all-sky) and satellite winds (SH 2026-12-04)
   job:
+    defaults:
+      retry: 2*PT5M   # unattended cycling: retry a failed DA job twice
     60km:
       60km:
         3dhybrid:
-          nodes: 4
-          PEPerNode: 64   # 256 tasks total: local BUMP files are for 256 tasks; 2x128 OOM'd with the 60-member pool (Jul 21 test)
+          nodes: 8
+          PEPerNode: 32   # 256 tasks total: local BUMP files are for 256 tasks; 4x64 OOM'd on rank 0 with the tune3 obs (r6_met_oci 2024072200, 2026-12-06)
           memory: 235GB
           baseSeconds: 2400   # tune3 observing system (IASI/CrIS/ATMS add about 15-20 %)
           secondsPerEnVarMember: 10
