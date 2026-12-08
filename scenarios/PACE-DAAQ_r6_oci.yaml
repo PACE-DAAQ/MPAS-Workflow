@@ -226,8 +226,8 @@ variational:
       bumpCovVBalDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/v_bal
       # static B has no hydrometeors: Control2Analysis returns a zero static increment for them, and the static
       # weight is 0 for qc qi qr qs qg, so hydrometeor increments come from the ensemble B alone
-      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others.nc
-      hybridStaticWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_sta_0p00_clouds_0p20_others.nc
+      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km.nc   # aerosol weights 0 above 15 km, cos2 taper 12-15 km (2026-12-08)
+      hybridStaticWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_sta_0p00_clouds_0p20_others_aer0above15km.nc
   ensemble:
     forecasts:
       resource: COMMONB.PROD
