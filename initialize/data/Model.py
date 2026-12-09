@@ -111,6 +111,24 @@ class Model(Component):
     'online emission factors': [False, bool],
     'dust emission factor': [1.0, float],
     'seasalt emission factor': [1.0, float],
+    # open biomass burning multiplier -> config_gocart2G_fire_emission_factor
+    # (BC, OC, BrC, SO2, NH3, biomass SOA precursor; surface and plume-injected).
+    # 1.0 leaves the namelist untouched.
+    'fire emission factor': [1.0, float],
+    # Maring et al. (2003) upward-velocity correction to dust settling
+    # -> config_gocart2G_dust_maring = true (needs gocartMPAS 9c0b8f21 or later).
+    # False leaves the namelist untouched.
+    'dust maring correction': [False, bool],
+    # Plume rise model options (need gocartMPAS 49779468 or later, e.g. gocartMPAS-r6pblsmold-20261203).
+    # Each is written to &plumerisemodel only when it differs from its default (tools/prm_namelist.py).
+    # multiplier on the vegetation-class flaming fraction, capped at 1 -> config_prm_flamefrac_factor
+    'prm flamefrac factor': [1.0, float],
+    # smoldering share (1 - flaming fraction) spread through the boundary layer -> config_prm_smold_pbl
+    'prm smold pbl': [False, bool],
+    # daily fire size scaled by the hourly emission profile -> config_prm_firesize_diurnal
+    'prm firesize diurnal': [False, bool],
+    # minimum depth (m) of the boundary-layer smoldering layer, e.g. a night floor -> config_prm_smold_zmin
+    'prm smold zmin': [0.0, float],
     'emission member table': ['', str],
 
     ## GOCART2G aerosol optics files
@@ -218,6 +236,10 @@ class Model(Component):
     from tools.emission_members import factor
     factor(self['dust emission factor'])
     factor(self['seasalt emission factor'])
+    factor(self['fire emission factor'])
+    from tools.prm_namelist import positive_factor, nonnegative
+    positive_factor(self['prm flamefrac factor'])
+    nonnegative(self['prm smold zmin'])
     if self['emission member table'] and not self['online emission factors']:
       raise ValueError('emission member table requires online emission factors: true')
 

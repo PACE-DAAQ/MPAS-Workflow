@@ -1,0 +1,21 @@
+# tune2 (2026-12-05): ascat winds, VertInterp in pressure (lowest model levels for ASCAT), errors from the IODA file
+- obs space:
+    <<: *ObsSpace
+    name: Scatwind
+    _obsdatain: &ObsDataIn
+      engine:
+        type: H5File
+        obsfile: {{InDBDir}}/ascat_obs_{{thisValidDate}}.h5
+    _obsdataout: &ObsDataOut
+      engine:
+        type: H5File
+        obsfile: {{OutDBDir}}{{MemberDir}}/{{obsPrefix}}_ascat{{ObsOutSuffix}}.h5
+    obsdatain:
+      <<: *{{ObsDataIn}}
+    {{ObsDataOut}}
+    simulated variables: [windEastward, windNorthward]
+  obs error: *ObsErrorDiagonal
+  <<: *heightAndHorizObsLoc
+  obs operator:
+    name: VertInterp
+    observation alias file: obsop_name_map.yaml

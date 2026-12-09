@@ -94,6 +94,26 @@ class Variational(Component):
     # as measured by ABI and AHI observations
     'ABEInflation': [False, bool],
 
+    ## ensembleInflationValue
+    # global multiplier on the ensemble perturbations (oops EnsembleCovariance 'inflation value'); 1.0 = off
+    'ensembleInflationValue': [1.0, float],
+    ## ensembleInflationFieldFile
+    # static field multiplied into every ensemble perturbation (oops EnsembleCovariance 'inflation field'),
+    # read through the MPAS 'control' stream; 'none' = off. Ignored when ABEInflation is True.
+    'ensembleInflationFieldFile': ['none', str],
+    ## analysisAerosols
+    # keep the GOCART2G aerosol species in the analysis (increment) variables; false = meteorology-only analysis
+    # (aerosols stay in the state and are carried by the forecast). r6 conv-met tests, 2026-11-13.
+    'analysisAerosols': [True, bool],
+
+    ## ensembleReadyFile, ensembleReadyFrom
+    # externally cycled ensemble B (e.g. r6.1, recentred on this suite's analyses in lockstep): the analysis at
+    # cycle T waits (Cylc xtrigger lib/python/ensemble_ready.py, no compute held) until this marker exists.
+    # {{prevDateTime}} is replaced by T-6h (YYYYMMDDHH). Analysis times before ensembleReadyFrom (YYYYMMDDHH)
+    # do not wait. 'none' = no wait.
+    'ensembleReadyFile': ['none', str],
+    'ensembleReadyFrom': ['none', str],
+
     ## ABEIChannel
     # ABI and AHI channel used to determine the inflation factor
     'ABEIChannel': [8, int, [8, 9, 10]],
@@ -163,6 +183,12 @@ class Variational(Component):
     ## radianceThinningDistance
     # distance (km) used for the Gaussian Thinning filter for all radiance-based observations
     'radianceThinningDistance': [145.0, float],
+
+    ## metThinningDistance
+    # distance (km) for the Gaussian Thinning filter of the meteorological satellite observers (microwave
+    # AMSU-A/MHS/ATMS, clear- and all-sky, and satellite winds); plugs use {{METTHINDISTANCE}}.
+    # Negative (default) = same as radianceThinningDistance, which then applies to every thinned observer.
+    'metThinningDistance': [-1.0, float],
 
     ## retainObsFeedback
     # whether to retain the observation feedback files (obs, geovals, ydiag)

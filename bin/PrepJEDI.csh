@@ -451,6 +451,12 @@ end
 
 ## QC characteristics
 sed -i 's@{{RADTHINDISTANCE}}@'${radianceThinningDistance}'@g' $thisYAML
+# meteorological satellite observers (microwave, satellite winds) may use their own thinning distance
+set metThinDistance = ${radianceThinningDistance}
+if ( $?metThinningDistance ) then
+  if ( `awk "BEGIN{print (${metThinningDistance} > 0)}"` == 1 ) set metThinDistance = ${metThinningDistance}
+endif
+sed -i 's@{{METTHINDISTANCE}}@'${metThinDistance}'@g' $thisYAML
 
 # need to change to mainScriptDir for getObservationsOrNone to work
 cd ${mainScriptDir}
@@ -571,6 +577,18 @@ end
 ## model and analysis variables
 set AnalysisVariables = ($StandardAnalysisVariables)
 set StateVariables = ($StandardStateVariables)
+# r6 conv-met tests (2026-11-13): analysisAerosols = False removes the aerosol species from the analysis variables;
+# they remain state variables, so the forecast still carries them and the observation operators still see them.
+if ( $?analysisAerosols ) then
+  if ( "$analysisAerosols" == "False" || "$analysisAerosols" == "false" ) then
+    set AnalysisVariables = ()
+    foreach v ($StandardAnalysisVariables)
+      echo $v | grep -q '^mass_fraction_of_'
+      if ( $status != 0 ) set AnalysisVariables = ($AnalysisVariables $v)
+    end
+    echo "analysisAerosols = False: analysis variables = $AnalysisVariables"
+  endif
+endif
 
 # if any CRTM yaml section includes the *cloudyCRTMObsOperator alias, then hydrometeors
 # must be included in both the Analysis and State variables
@@ -652,6 +670,13 @@ EOF
 cat >>! ${thisSEDF} << EOF
 ${indent}- <<: *iterationConfig\
 EOF
+
+  if ( $iOuter == 1 ) then
+cat >>! ${thisSEDF} << EOF
+${indent}  diagnostics:\
+${indent}    departures: ombg\
+EOF
+  endif
 
   if ( $iOuter < $nOuterIterations ) then
     set nn = $nn\\
@@ -821,6 +846,22 @@ EOF
         sed -f ${thisSEDF} $prevYAML >! $thisYAML
         set prevYAML = $thisYAML
       endif
+    else if ( "$ensembleInflationFieldFile" != "none" ) then
+      # static, time-independent inflation field read like the static-B stddev file (no xtime in the file);
+      # every ensemble perturbation is multiplied by it, e.g. 0 for sea salt on land cells removes the sea-salt
+      # ensemble variance and cross-covariances there
+      set thisYAML = insert${sedstring}.yaml
+
+cat >! ${thisSEDF} << EOF
+/{{${sedstring}}}/c\
+${indentPb}inflation field:\
+${indentPb}  date: *analysisDate\
+${indentPb}  filename: ${ensembleInflationFieldFile}\
+${indentPb}  stream name: control
+EOF
+
+      sed -f ${thisSEDF} $prevYAML >! $thisYAML
+      set prevYAML = $thisYAML
     else
       set removeInflation = 1
     endif

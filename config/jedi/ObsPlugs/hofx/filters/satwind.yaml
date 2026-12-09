@@ -25,6 +25,6 @@
     minvalue: 0.0
     maxvalue: 200.0
   - filter: Gaussian Thinning
-    horizontal_mesh: {{RADTHINDISTANCE}}
+    horizontal_mesh: {{METTHINDISTANCE}}
     action:
       name: reduce obs space

@@ -1,0 +1,58 @@
+# r6 variant b (2026-12-05), from the GNSS-RO height diagnostics of r6_met_tune: unscaled NCEP errors, reject below 1 km,
+# errors x1.3 at 13-20 km and x1.25 at 20-30 km
+  obs filters:
+  - filter: Domain Check
+    where:
+    - variable:
+        name: MetaData/height
+      minvalue: 0.0
+      maxvalue: 30000.0
+    - variable:
+        name: MetaData/earthRadiusCurvature
+      minvalue: 6250000.0
+      maxvalue: 6450000.0
+    - variable:
+        name: MetaData/geoidUndulation
+      minvalue: -200.0
+      maxvalue: 200.0
+  - filter: ROobserror
+    variable: refractivity
+    errmodel: NCEP
+    <<: *multiIterationFilter
+  # r6b (2026-12-05): reject refractivity below 1 km (ducting / superrefraction: negative O-B bias, 35-40 % rejected)
+  - filter: Domain Check
+    filter variables:
+    - name: atmosphericRefractivity
+    where:
+    - variable:
+        name: MetaData/height
+      minvalue: 1000.0
+    <<: *multiIterationFilter
+  # r6b: error inflation in the tropopause layer and above, re-applied at every iteration after ROobserror
+  - filter: Perform Action
+    filter variables:
+    - name: atmosphericRefractivity
+    where:
+    - variable:
+        name: MetaData/height
+      minvalue: 13000.0
+      maxvalue: 19999.99
+    action:
+      name: inflate error
+      inflation factor: 1.3
+    <<: *multiIterationFilter
+  - filter: Perform Action
+    filter variables:
+    - name: atmosphericRefractivity
+    where:
+    - variable:
+        name: MetaData/height
+      minvalue: 20000.0
+      maxvalue: 30000.0
+    action:
+      name: inflate error
+      inflation factor: 1.25
+    <<: *multiIterationFilter
+  - filter: Background Check
+    threshold: 3.0
+    <<: *multiIterationFilter

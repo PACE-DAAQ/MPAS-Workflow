@@ -47,6 +47,18 @@
         output_interval="{{outputInterval}}" >
         <file name="stream_list.atmosphere.diagnostics"/>
 </stream>
+<stream name="budget"
+        type="output"
+        precision="{{PRECISION}}"
+        clobber_mode="truncate"
+        filename_template="budget.$Y-$M-$D_$h.$m.$s.nc"
+        io_type="pnetcdf,cdf5"
+        output_interval="{{outputInterval}}" >
+        <var name="xtime"/>
+        <var name="rainc"/>
+        <var name="rainnc"/>
+        <var_struct name="gocart2G_budget"/>
+</stream>
 
 <stream name="surface"
         type="input"

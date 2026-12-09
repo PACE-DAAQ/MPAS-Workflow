@@ -60,7 +60,7 @@
     config_jedi_da = true
 /
 &physics
-    config_sst_update          = false
+    config_sst_update          = true
     config_sstdiurn_update     = false
     config_deepsoiltemp_update = false
     config_radtlw_interval     = 'radtlwInterval'

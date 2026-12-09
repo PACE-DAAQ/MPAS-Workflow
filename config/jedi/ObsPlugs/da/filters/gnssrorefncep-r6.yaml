@@ -1,0 +1,29 @@
+# r6 variant (2026-12-05), from the r6_met_tune 5-day diagnostics: errors x1.75
+  obs filters:
+  - filter: Domain Check
+    where:
+    - variable:
+        name: MetaData/height
+      minvalue: 0.0
+      maxvalue: 30000.0
+    - variable:
+        name: MetaData/earthRadiusCurvature
+      minvalue: 6250000.0
+      maxvalue: 6450000.0
+    - variable:
+        name: MetaData/geoidUndulation
+      minvalue: -200.0
+      maxvalue: 200.0
+  - filter: ROobserror
+    variable: refractivity
+    errmodel: NCEP
+    <<: *multiIterationFilter
+  - filter: Perform Action
+    filter variables:
+    - name: atmosphericRefractivity
+    action:
+      name: inflate error
+      inflation factor: 1.75
+  - filter: Background Check
+    threshold: 3.0
+    <<: *multiIterationFilter

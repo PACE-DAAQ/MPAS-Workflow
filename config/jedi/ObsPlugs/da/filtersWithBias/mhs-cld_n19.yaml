@@ -2,7 +2,7 @@
   #- filter: GOMsaver
   #  filename: {{OutDBDir}}{{MemberDir}}/{{geoPrefix}}_mhs_n19.nc4
   - filter: Gaussian_Thinning
-    horizontal_mesh: {{RADTHINDISTANCE}}
+    horizontal_mesh: {{METTHINDISTANCE}}
     action:
       name: reduce obs space
 
@@ -243,3 +243,17 @@
     action:
       name: reject
 
+#  Diagnostic only (no effect on QC or errors): save the symmetric scattering index used by the error ramp,
+#  so that the ramp can be refitted from the obs feedback files.
+  - filter: Variable Assignment
+    defer to post: true
+    assignments:
+    - name: DerivedMetaData/siSymmetric
+      type: float
+      function:
+        name: ObsFunction/SIRetSymmetricMW
+        options:
+          siret_ch90: 1
+          siret_ch150: 2
+          siret_types: [ObsValue, HofX]
+          bias_application: ObsValue

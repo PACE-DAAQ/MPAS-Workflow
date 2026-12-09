@@ -1,0 +1,280 @@
+# ROUND SIX, coupled meteorology + aerosol DA (finalized 2026-12-02 from the 2026-11-13 r6_convmet drafts in
+# scenarios/pace-daaq/). Everything as r5_qfed_oci (physics, emissions x2 fire / Ch_DU 0.65 / ss x2, Maring dust,
+# v2.2.1 optics in model and CRTM, ni/nr/nc carried, daily SST, first background = r5 stream 2024-07-20 18Z) except:
+#   - conventional meteorological observations assimilated (aircraft, sondes, sfc, satwnd, GNSS-RO refractivity from
+#     /glade/campaign/ncar/nmmm0081/input/obs/conv_obs) and updateATMVarsFromCold false (met is cycled, not reset to GFS);
+#   - executable: one build with both the PRM fire-size factor (r6_cyc ensemble build) and the SOA guard (r5 fix runs);
+#   - static B: the r5 B (60km_aug2024_r5) from its campaign copy;
+#   - ensemble B: r6_cyc, the cycled 30-member ensemble recentred on r5_qfed_oci, pooled as F06 mem001-030 + F12
+#     mem031-060 (pools for 2024-07-21 00Z and 06Z are filled from r5_ens_pooled_swei; see r6_cyc_pooled/README.txt).
+#     Provisional: the ensemble design (perturbing fire injection height) is still being studied.
+# Cycling 2024-07-21 00Z to 2024-08-31 18Z. Generate from this branch with MPASWF_NO_SUBMIT=1, run
+# tools/check_suite_independence.py on the staged suite, then install/play by hand.
+# r6_tune2 (2026-12-05): 5-day met-only tuning run, 2024-07-21 00Z to 07-25 18Z. r6_met as tuned on r6_met_tune (-r6
+# observers, VarBC warm start) plus GNSS-RO refractivity variant r6b (unscaled NCEP errors, rejected below 1 km,
+# x1.3 at 13-20 km, x1.25 at 20-30 km), clear-sky ATMS n20/npp (2018 VarBC; 2024 IODA converted from GDAS BUFR
+# with bufr2ioda), satellite winds thinned at 60 km (satwnd-r6), all-sky MHS metop-c (cold-start VarBC), ASCAT (120 km thinning) and wind profilers. Ensemble B:
+# the 30 six-hour r6_cyc members as r6_met_tune (no ensemble marker wait).
+experiment:
+  name: r6_tune2
+externalanalyses:
+  resource: GFS.PANDAC
+  resources:
+    GFS:
+      PANDAC:
+        60km:
+          directory: /glade/derecho/scratch/syha/ExternalAnalyses_shared/60km
+firstbackground:
+  resource: PANDAC.GFS
+  resources:
+    PANDAC:
+      GFS:
+        60km:
+          directory: /glade/derecho/scratch/syha/pandac/syha_r5_nmc_jul15_aug31/CyclingFC/2024072018   # Fig. 5 lineage: 6-h forecast of the r5 ForecastOnlyCycle stream, valid 2024-07-21 00Z
+forecast:
+  IAU: false
+  updateATMVarsFromCold: false   # meteorology comes from the conv-obs analyses, never refreshed from GFS
+  updateSea: true   # daily SST/xice update (design requirement, activated 2026-09-26)
+  surfaceUpdateFile: /glade/campaign/ncar/nmmm0081/production_2024/fixed/x1.163842.sfc_update.daily.jul-sep2024.qc.nc
+  surfaceInputInterval: '24:00:00'
+  post: []
+  job:
+    defaults:
+      baseSeconds: 180    # 6-h forecast: 180 + 50 s per hour x 6 = 8 min (r5 measured max 5.35 min over 5 suites, 2026-10-27)
+      secondsPerForecastHR: 50
+      retry: 2*PT2M
+    60km:
+      baseSeconds: 180    # 6-h forecast: 180 + 50 s per hour x 6 = 8 min (r5 measured max 5.35 min over 5 suites, 2026-10-27)
+      secondsPerForecastHR: 50
+      nodes: 2
+      PEPerNode: 128
+build:
+  bundle compiler used: gnu-cray
+  mpas bundle: /glade/derecho/scratch/syha/mpas_bundle_r5_20261027/build   # built 2026-10-27: ufo r5/aerosol-drymass 30ded394 + MPAS 9665aa86
+  forecast directory: /glade/derecho/scratch/syha/model-exe-r6-pblsmold-diurnal   # gocartMPAS 8e381f1d (r6/pbl-smoldering-diurnal-firesize-20261203): plume-rise fixes; bit for bit with -firesize-soaguard when the new switches are off
+  init directory: /glade/campaign/ncar/nmmm0081/production_2024/code/gocartMPAS-init-build
+  gocart emission directory: /glade/derecho/scratch/syha/Emissions_qfedlt/60km
+  gocart background lut directory: /glade/campaign/ncar/nmmm0081/input/initialization/gocart2g_bkg
+  gocart optics directory: /glade/work/syha/PACE/optics-tests/v221-20261025/model-cdf5-tables-20261026-1242
+  prm area directory: /glade/campaign/ncar/nmmm0081/input/Emissions/PRM
+  prm area file: FINNv2.5.1_modvrs_nrt_MOZART_{{year}}_{{grid}}.static_daily_jul01-sep30.nc
+  emission period: 20240701-20240930
+  forecast environment script: /glade/campaign/ncar/nmmm0081/production_2024/workflow/forecast_environment.csh
+hpc:
+  CriticalAccount: NMMM0087
+  CriticalQueue: main
+  CriticalPriority: regular   # SH 2026-12-04: all r6 jobs in the regular queue
+  NonCriticalAccount: NMMM0087
+  NonCriticalQueue: main
+  NonCriticalPriority: regular
+  SingleProcAccount: NMMM0087
+  SingleProcQueue: casper@casper-pbs
+members:
+  n: 1
+ensembleforecast:
+  execute: false
+model:
+  outerMesh: 60km
+  innerMesh: 60km
+  ensembleMesh: 60km
+  streams variant: cntl
+  biob emissions: qfed
+  anth emissions: cams
+  biog emissions: cams
+  do bburn prm: true
+  do frp: false
+  carry persistent hno3: true
+  carry land state: true
+  carry hydrometeors: true
+  online emission factors: true
+  dust emission factor: 1.0   # Ch_DU = 0.65 x 1.0 = 0.65
+  seasalt emission factor: 2.0
+  fire emission factor: 2.0   # open biomass burning x2
+  dust maring correction: true   # Maring et al. (2003) settling correction, gocartMPAS 9c0b8f21 (2026-10-29)
+  # plume-rise fixes for r6 (2026-12-03), read by model-exe-r6-pblsmold-diurnal (gocartMPAS 8e381f1d);
+  prm flamefrac factor: 1.6   # flaming fraction x1.6 (capped at 1)
+  prm smold pbl: true   # smoldering share spread through the boundary layer
+  prm firesize diurnal: true   # daily fire size scaled by the hourly QFED profile
+  prm smold zmin: 200.0   # smoldering spread through at least 200 m (night floor), SH 2026-12-04
+  # v2.2.1 optics tables (see OPTICS_FILES)
+  optics bc: optics_BC.v2.2.1.legacy.nc4
+  optics bc rrtmg: opticsBands_BC.v2.2.1.legacy.RRTMG.nc4
+  optics oc: optics_OC.v2.2.1.legacy.nc4
+  optics oc rrtmg: opticsBands_OC.v2.2.1.legacy.RRTMG.nc4
+  optics brc: optics_BR.v2.2.1.legacy.nc4
+  optics brc rrtmg: opticsBands_BR.v2.2.1.legacy.RRTMG.nc4
+  optics du: optics_DU.v2.2.1.legacy.nc4
+  optics du rrtmg: opticsBands_DU.v2.2.1.legacy.RRTMG.nc4
+  optics ss: optics_SS.v2.2.1.legacy.nc4
+  optics ss rrtmg: opticsBands_SS.v2.2.1.legacy.RRTMG.nc4
+  optics su: optics_SU.v2.2.1.legacy.nc4
+  optics su rrtmg: opticsBands_SU.v2.2.1.legacy.RRTMG.nc4
+  optics ni: optics_NI.v2.2.1.legacy.nc4
+  optics ni rrtmg: opticsBands_NI.v2.2.1.legacy.RRTMG.nc4
+  GraphInfoDir: /glade/campaign/ncar/nmmm0081/Data/MPAS-Workflow/pandac/MPAS_GRAPH
+  MPThompsonTablesDir: /glade/campaign/ncar/nmmm0081/input/mpas/MPThompsonTables
+  resources:
+    60km:
+      LSM: sf_noah
+observations:
+  resource: PANDACArchive
+  initialVARBCcoeff: /glade/derecho/scratch/syha/pace_cycling_2024/satbias_r6_tune2_init   # r6_met_tune warm start + ATMS 2018 + MHS metop-c cold, see README.txt
+  fixedTlapmeanCov: /glade/derecho/scratch/syha/pace_cycling_2024/tlapmean_r6_tune2   # 2018 lapse-rate means + mhs_metop-c (copied from metop-b)
+  CRTMTABLES: /glade/work/syha/PACE/crtm_coeffs_r5_v221/
+  resources:
+    PANDACArchive:
+      instrumentsAllowingBiasCorrection:   # VarBC: every assimilated radiance observer
+      - amsua-r6_n15
+      - amsua-r6_n18
+      - amsua-r6_n19
+      - amsua-r6_metop-b
+      - amsua-r6_metop-c
+      - amsua-cld-r6_n15
+      - amsua-cld-r6_n18
+      - amsua-cld-r6_n19
+      - amsua-cld-r6_metop-b
+      - mhs-cld-r6_n19
+      - mhs-cld-r6_metop-b
+      - mhs-cld-r6_metop-c
+      - atms_n20
+      - atms_npp
+      IODADirectory:
+        da:
+          openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
+          gnssrorefncep-r6b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs   # default map points at the 2018 archive
+          mhs-cld-r6_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          ascat: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          profiler: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          atms_n20: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
+          atms_npp: /glade/derecho/scratch/syha/pace_cycling_2024/obs_atms_2024
+          satwnd-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          sondes-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          aircraft-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          # 2024 AMSU-A/MHS; the all-sky observers read the same files (IODAPrefix amsua-cld_<sat> -> amsua_<sat>)
+          amsua-r6_n15: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-r6_n18: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-r6_n19: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-r6_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-r6_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld-r6_n15: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld-r6_n18: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld-r6_n19: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          amsua-cld-r6_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          mhs-cld-r6_n19: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          mhs-cld-r6_metop-b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+        hofx:
+          openaq_sfcpm: /glade/campaign/ncar/nmmm0081/input/obs/openaq_sfcpm
+variational:
+  DAType: 3dhybrid
+  biasCorrection: true   # VarBC for observations.resources.PANDACArchive.instrumentsAllowingBiasCorrection
+  hybridBECWeightFromFile: true   # 3-D hybrid weights (below): ensemble 1.0 / static 0.0 for qc qi qr qs qg,
+                                  # ensemble 0.8 / static 0.2 for all other analysis variables
+  ensembleCovarianceWeight: 0.8   # not used while hybridBECWeightFromFile is true (same 0.8/0.2 in the files)
+  ensembleInflationValue: 1.0   # 1.0 = same B as r5_qfed_oci; the r4 conv-met draft used 1.4 (decide after the first week's O-B spread check)
+  staticCovarianceWeight: 0.2
+  nInnerIterations:
+  - 60
+  aodChannel: 4
+  aodAerosolOption: aerosols_gocart2g_mpas
+  analysisAerosols: false   # false = meteorology-only analysis variables
+  # -r6 observers (2026-12-05): r6 variants of the plugs with the errors tuned on r6_met_tune (see the note at the
+  # top of each variant plug); same observations and QC otherwise
+  observers:
+  - aircraft-r6
+  - sondes-r6
+  - sfc
+  - satwnd-r6   # 60 km thinning (tune2)
+  - gnssrorefncep-r6b
+  - ascat
+  - profiler
+  # microwave radiances: clear-sky AMSU-A temperature sounding channels (5-9) and all-sky AMSU-A window channels
+  # (1,3,4,15; metop-b 1,3,4) for the satellites with 2018 cloudy VarBC coefficients; MHS all-sky only (the
+  # clear-sky mhs observers use the same channels 3-5 and would count the clear scenes twice); metop-c clear-sky only
+  - amsua-r6_n15
+  - amsua-r6_n18
+  - amsua-r6_n19
+  - amsua-r6_metop-b
+  - amsua-r6_metop-c
+  - amsua-cld-r6_n15
+  - amsua-cld-r6_n18
+  - amsua-cld-r6_n19
+  - amsua-cld-r6_metop-b
+  - mhs-cld-r6_n19
+  - mhs-cld-r6_metop-b
+  - mhs-cld-r6_metop-c
+  - atms_n20
+  - atms_npp
+  - aeronet_l20_aod
+  monitors:
+  - aeronet_l20_aod
+  radianceThinningDistance: 30.0   # AOD and other thinned observers
+  metThinningDistance: 120.0   # microwave radiances (clear- and all-sky) and satellite winds (SH 2026-12-04)
+  job:
+    60km:
+      60km:
+        3dhybrid:
+          nodes: 4
+          PEPerNode: 64   # 256 tasks total: local BUMP files are for 256 tasks; 2x128 OOM'd with the 60-member pool (Jul 21 test)
+          memory: 235GB
+          baseSeconds: 1800   # 1200 s (conv obs) + cloudy CRTM radiances; retune after the smoke test
+          secondsPerEnVarMember: 10
+  covariance:
+    60km:
+      bumpCovDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/nicas   # r5 static B, NMC f24-f12 Aug 2024 from the r5 stream (campaign runtime copy)
+      bumpCovStdDevFile: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/hdiag_var/merge/mpas.stddev.nc
+      bumpCovVBalDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/v_bal
+      # static B has no hydrometeors: Control2Analysis returns a zero static increment for them, and the static
+      # weight is 0 for qc qi qr qs qg, so hydrometeor increments come from the ensemble B alone
+      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others.nc
+      hybridStaticWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_sta_0p00_clouds_0p20_others.nc
+  ensemble:
+    forecasts:
+      resource: COMMONB.PROD
+      COMMONB:
+        PROD:
+          60km:
+            maxMembers: 30   # the 30 six-hour member forecasts only (SH 2026-12-04)
+            directory0: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_cyc_pooled/pooled_{{prevDateTime}}'   # r6_cyc, mem001-030 = six-hour members (as r6_met_tune)
+            filePrefix: mpasout
+            memberPrefix: mem
+            memberNDigits: 3
+            forecastDateOffsetHR: -6   # pools keyed by VALID time
+    localization:
+      60km:
+        bumpLocPrefix: bumploc_600km30km   # common 600 km for met and aerosols (decided 2026-12-03); vertical 30 km unchanged
+        bumpLocDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km/localization/loc_600km30km
+  post: []
+extendedforecast:
+  # 5-day forecasts from every 00 UTC hybrid analysis (production verification: AERONET AOD, OpenAQ PM2.5/PM10)
+  execute: false   # deferred: enable after the cycling (5-day forecasts from every 00 UTC analysis)
+  meanTimes:   # 120-h extended forecasts OFF (2026-09-27); set back to 'T00, T12' to re-enable
+  ensTimes: None
+  lengthHR: 120
+  outIntervalHR: 6
+  DACycling: true
+  updateATMVarsFromCold: false
+  updateSea: true
+  surfaceUpdateFile: /glade/campaign/ncar/nmmm0081/production_2024/fixed/x1.163842.sfc_update.daily.jul-sep2024.qc.nc
+  surfaceInputInterval: '24:00:00'
+  post: []   # no extended forecast in the cycling run; set back to [hofx] for the 5-day forecast rerun (execute: true)
+  job:
+    60km:
+      baseSeconds: 180    # 6-h forecast: 180 + 50 s per hour x 6 = 8 min (r5 measured max 5.35 min over 5 suites, 2026-10-27)
+      secondsPerForecastHR: 50
+      nodes: 2
+      PEPerNode: 128
+hofx:
+  observers:
+  - aeronet_l20_aod
+  - oci_uaa_pace_aod
+  - oci_uaa_pace_aod_multiwl_raw_r4   # r5: spectral bias read at 354/550/870
+workflow:
+  first cycle point: 20240720T18
+  final cycle point: 20240725T18   # 5-day tuning window
+  max active cycle points: 3
+emissions:
+  mode: prebuilt
+  prm source: finn
+initic:
+  chemistry mode: prebuilt
+  chemistry prebuilt directory: /glade/campaign/ncar/nmmm0081/production_2024/ChemIC/{{thisValidDate}}
