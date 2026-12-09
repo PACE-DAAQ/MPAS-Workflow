@@ -126,6 +126,32 @@ cost function:
                 read local nicas: true
 {{EnsemblePbMembers}}
 {{EnsemblePbInflation}}
+    # r6-blockdiag (2026-12-09): second ensemble component with the same members. Component 1 uses the met-only
+    # weight file (scenario hybridEnsembleWeightFile), component 2 the aerosol-only file, so the ensemble B is
+    # block-diagonal between met (incl. hydrometeors) and aerosol/chemistry: no met-aerosol cross-covariances.
+    - weight:
+        _ensembleWeightFromFile: &ensembleAerWeightFromFile
+          stream name: control
+          filename: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_aeronly.nc
+        _ensembleWeightFromValue: &ensembleAerWeightFromValue
+          value: {{ensembleCovarianceWeight}}
+        <<: *ensembleAerWeightFromFile
+      covariance:
+        covariance model: ensemble
+        localization:
+          localization method: SABER
+          saber central block:
+            saber block name: BUMP_NICAS
+            active variables: *incvars
+            read:
+              io:
+                data directory: {{bumpLocDir}}
+                files prefix: {{bumpLocPrefix}}
+              drivers:
+                multivariate strategy: duplicated
+                read local nicas: true
+{{EnsemblePbMembers}}
+{{EnsemblePbInflation}}
   observations:
     obs perturbations: {{ObsPerturbations}}
     observers:
