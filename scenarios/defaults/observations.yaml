@@ -126,6 +126,7 @@ observations:
         satwnd-r6: satwnd
         mhs-cld-r6_metop-c: mhs_metop-c
         sondes-r6: sondes
+        sfc-met: sfc   # 2-m T, q and 10-m wind from the surface file (2026-12-09)
         aircraft-r6: aircraft
         abi-clr_g16: abi_g16
         ahi-clr_himawari8: ahi_himawari8
@@ -160,6 +161,7 @@ observations:
           # r6 observer variants (tuned errors): 2024 archive
           aircraft-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           sondes-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
+          sfc-met: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           gnssrorefncep-r6: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           gnssrorefncep-r6b: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs
           mhs-cld-r6_metop-c: /glade/campaign/ncar/nmmm0081/input/obs/conv_obs

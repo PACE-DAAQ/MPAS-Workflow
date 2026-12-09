@@ -1,0 +1,44 @@
+  obs filters:
+  # NCEP quality marks: 0-3 good, 9 = not used by GDAS (all land T, q and wind); reject the rest
+  - filter: PreQC
+    maxvalue: 9
+  - filter: BlackList
+    filter variables: [{name: airTemperature}]
+    where: [{variable: {name: PreQC/airTemperature}, is_in: 4-8}]
+  - filter: BlackList
+    filter variables: [{name: specificHumidity}]
+    where: [{variable: {name: PreQC/specificHumidity}, is_in: 4-8}]
+  - filter: BlackList
+    filter variables: [{name: windEastward}, {name: windNorthward}]
+    where: [{variable: {name: PreQC/windEastward}, is_in: 4-8}]
+  # errors per platform (initial values from sd(O-B) of the r6 backgrounds; refit after the monitoring cycles)
+  - filter: Perform Action
+    filter variables: [{name: airTemperature}]
+    action: {name: assign error, error parameter: 3.0}
+  - filter: Perform Action
+    filter variables: [{name: airTemperature}]
+    where: [{variable: {name: ObsType/airTemperature}, is_in: 180}]
+    action: {name: assign error, error parameter: 2.0}
+  - filter: Perform Action
+    filter variables: [{name: specificHumidity}]
+    action: {name: assign error, error parameter: 0.0018}
+  - filter: Perform Action
+    filter variables: [{name: specificHumidity}]
+    where: [{variable: {name: ObsType/specificHumidity}, is_in: 180}]
+    action: {name: assign error, error parameter: 0.0015}
+  - filter: Perform Action
+    filter variables: [{name: windEastward}, {name: windNorthward}]
+    action: {name: assign error, error parameter: 2.5}
+  - filter: Perform Action
+    filter variables: [{name: windEastward}, {name: windNorthward}]
+    where: [{variable: {name: ObsType/windEastward}, is_in: 282}]
+    action: {name: assign error, error parameter: 1.7}
+  # station elevation vs model terrain
+  - filter: Difference Check
+    reference: MetaData/stationElevation
+    value: GeoVaLs/height_above_mean_sea_level_at_surface
+    threshold: 200.0
+  # gross check against the background
+  - filter: Background Check
+    threshold: 4.0
+    <<: *multiIterationFilter

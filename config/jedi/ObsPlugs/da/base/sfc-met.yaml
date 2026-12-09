@@ -1,0 +1,23 @@
+# sfc-met (2026-12-09): surface 2-m T, q and 10-m wind from the same prepbufr surface file as 'sfc' (which keeps
+# station pressure): land SYNOP 181/281, METAR 187/287, types 183/284, ship 180/280, buoy 282. The operator
+# interpolates the model profile to the station pressure (VertInterp in pressure, as for radiosondes; the TL/AD are
+# UFO's own), i.e. the lowest model level for stations below it.
+- obs space:
+    <<: *ObsSpace
+    name: SfcMet
+    _obsdatain: &ObsDataIn
+      engine:
+        type: H5File
+        obsfile: {{InDBDir}}/sfc-met_obs_{{thisValidDate}}.h5
+    _obsdataout: &ObsDataOut
+      engine:
+        type: H5File
+        obsfile: {{OutDBDir}}{{MemberDir}}/{{obsPrefix}}_sfc-met{{ObsOutSuffix}}.h5
+    obsdatain: *{{ObsDataIn}}
+    {{ObsDataOut}}
+    simulated variables: [airTemperature, specificHumidity, windEastward, windNorthward]
+  obs error: *ObsErrorDiagonal
+  <<: *horizObsLoc
+  obs operator:
+    name: VertInterp
+    observation alias file: obsop_name_map.yaml
