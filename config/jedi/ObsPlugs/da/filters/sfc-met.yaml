@@ -11,28 +11,60 @@
   - filter: BlackList
     filter variables: [{name: windEastward}, {name: windNorthward}]
     where: [{variable: {name: PreQC/windEastward}, is_in: 4-8}]
-  # errors per platform (initial values from sd(O-B) of the r6 backgrounds; refit after the monitoring cycles)
+  # errors per platform: Desroziers fit from the one-cycle test syha_r6_sfctest 2024072218 (>= 0.6 sd(O-B));
+  # wind: mean of the u and v estimates
   - filter: Perform Action
     filter variables: [{name: airTemperature}]
-    action: {name: assign error, error parameter: 3.0}
+    where: [{variable: {name: ObsType/airTemperature}, is_in: 181}]
+    action: {name: assign error, error parameter: 2.67}
+  - filter: Perform Action
+    filter variables: [{name: airTemperature}]
+    where: [{variable: {name: ObsType/airTemperature}, is_in: 187}]
+    action: {name: assign error, error parameter: 2.53}
+  - filter: Perform Action
+    filter variables: [{name: airTemperature}]
+    where: [{variable: {name: ObsType/airTemperature}, is_in: 183}]
+    action: {name: assign error, error parameter: 2.62}
   - filter: Perform Action
     filter variables: [{name: airTemperature}]
     where: [{variable: {name: ObsType/airTemperature}, is_in: 180}]
-    action: {name: assign error, error parameter: 2.0}
+    action: {name: assign error, error parameter: 1.95}
   - filter: Perform Action
     filter variables: [{name: specificHumidity}]
-    action: {name: assign error, error parameter: 0.0018}
+    where: [{variable: {name: ObsType/specificHumidity}, is_in: 181}]
+    action: {name: assign error, error parameter: 0.00148}
+  - filter: Perform Action
+    filter variables: [{name: specificHumidity}]
+    where: [{variable: {name: ObsType/specificHumidity}, is_in: 187}]
+    action: {name: assign error, error parameter: 0.00143}
+  - filter: Perform Action
+    filter variables: [{name: specificHumidity}]
+    where: [{variable: {name: ObsType/specificHumidity}, is_in: 183}]
+    action: {name: assign error, error parameter: 0.00126}
   - filter: Perform Action
     filter variables: [{name: specificHumidity}]
     where: [{variable: {name: ObsType/specificHumidity}, is_in: 180}]
-    action: {name: assign error, error parameter: 0.0015}
+    action: {name: assign error, error parameter: 0.00129}
   - filter: Perform Action
     filter variables: [{name: windEastward}, {name: windNorthward}]
+    where: [{variable: {name: ObsType/windEastward}, is_in: 281}]
     action: {name: assign error, error parameter: 2.5}
   - filter: Perform Action
     filter variables: [{name: windEastward}, {name: windNorthward}]
+    where: [{variable: {name: ObsType/windEastward}, is_in: 287}]
+    action: {name: assign error, error parameter: 2.03}
+  - filter: Perform Action
+    filter variables: [{name: windEastward}, {name: windNorthward}]
+    where: [{variable: {name: ObsType/windEastward}, is_in: 284}]
+    action: {name: assign error, error parameter: 2.22}
+  - filter: Perform Action
+    filter variables: [{name: windEastward}, {name: windNorthward}]
+    where: [{variable: {name: ObsType/windEastward}, is_in: 280}]
+    action: {name: assign error, error parameter: 2.62}
+  - filter: Perform Action
+    filter variables: [{name: windEastward}, {name: windNorthward}]
     where: [{variable: {name: ObsType/windEastward}, is_in: 282}]
-    action: {name: assign error, error parameter: 1.7}
+    action: {name: assign error, error parameter: 1.47}
   # station elevation vs model terrain
   - filter: Difference Check
     reference: MetaData/stationElevation
