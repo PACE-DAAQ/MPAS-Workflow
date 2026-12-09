@@ -1,5 +1,5 @@
-# r6_met_oci_dmp (2026-12-09): as r6_met_oci_bd but with the met-aerosol cross-covariances damped to 0.4 instead of 0:
-# full ensemble B x0.4 + met-only x0.6 + aerosol-only x0.6 (3 components, same members).
+# r6_met_oci_x05 (2026-12-09, SH): as r6_met_oci_bd but with the met-aerosol cross-covariances scaled by 0.5 instead of 0:
+# full ensemble B x0.5 + met-only x0.5 + aerosol-only x0.5 (3 components, same members); variances unchanged.
 # r6_met_oci_bd (2026-12-09): side test of r6_met_oci with a block-diagonal ensemble B between met and aerosol
 # (two ensemble components with met-only / aerosol-only weight files, config/jedi/applications/3dhybrid.yaml on
 # branch r6-blockdiag); otherwise identical to r6_met_oci incl. the 15 km aerosol cap. Reads the r6.1 members
@@ -20,7 +20,7 @@
 # from file) plus OCI AOD and OpenAQ PM2.5 exactly as r6_convmet_oci, full analysis variables (met + aerosols +
 # hydrometeors; ensemble met-aerosol cross-covariances active).
 experiment:
-  name: r6_met_oci_dmp
+  name: r6_met_oci_x05
 externalanalyses:
   resource: GFS.PANDAC
   resources:
@@ -256,7 +256,7 @@ variational:
       bumpCovVBalDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/v_bal
       # static B has no hydrometeors: Control2Analysis returns a zero static increment for them, and the static
       # weight is 0 for qc qi qr qs qg, so hydrometeor increments come from the ensemble B alone
-      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_metonly_x0p6.nc   # aerosol weights 0 above 15 km, cos2 taper 12-15 km (2026-12-08)
+      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_metonly_x0p5.nc   # aerosol weights 0 above 15 km, cos2 taper 12-15 km (2026-12-08)
       hybridStaticWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_sta_0p00_clouds_0p20_others_aer0above15km.nc
   ensemble:
     forecasts:
