@@ -132,10 +132,36 @@ cost function:
     - weight:
         _ensembleWeightFromFile: &ensembleAerWeightFromFile
           stream name: control
-          filename: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_aeronly.nc
+          filename: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_aeronly_x0p6.nc
         _ensembleWeightFromValue: &ensembleAerWeightFromValue
           value: {{ensembleCovarianceWeight}}
         <<: *ensembleAerWeightFromFile
+      covariance:
+        covariance model: ensemble
+        localization:
+          localization method: SABER
+          saber central block:
+            saber block name: BUMP_NICAS
+            active variables: *incvars
+            read:
+              io:
+                data directory: {{bumpLocDir}}
+                files prefix: {{bumpLocPrefix}}
+              drivers:
+                multivariate strategy: duplicated
+                read local nicas: true
+{{EnsemblePbMembers}}
+{{EnsemblePbInflation}}
+    # r6-damped (2026-12-09): third ensemble component, the full (coupled) ensemble B with weights x0.4; with the
+    # met-only x0.6 and aerosol-only x0.6 components this keeps met-met and aerosol-aerosol covariances at full
+    # strength and scales the met-aerosol cross-covariances by 0.4.
+    - weight:
+        _ensembleWeightFromFile: &ensembleFullWeightFromFile
+          stream name: control
+          filename: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_x0p4.nc
+        _ensembleWeightFromValue: &ensembleFullWeightFromValue
+          value: {{ensembleCovarianceWeight}}
+        <<: *ensembleFullWeightFromFile
       covariance:
         covariance model: ensemble
         localization:
