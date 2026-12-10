@@ -28,7 +28,7 @@
   - filter: Perform Action
     filter variables: [{name: airTemperature}]
     where: [{variable: {name: ObsType/airTemperature}, is_in: 180}]
-    action: {name: assign error, error parameter: 1.95}
+    action: {name: assign error, error parameter: 1.5}   # ship T: 0.8 sd(O-B); Desroziers 1.95 exceeds sd(O-B) because of the +1.35 K bias
   - filter: Perform Action
     filter variables: [{name: specificHumidity}]
     where: [{variable: {name: ObsType/specificHumidity}, is_in: 181}]
