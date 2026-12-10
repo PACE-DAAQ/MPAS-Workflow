@@ -198,6 +198,7 @@ variational:
   observers:
   - aircraft-r6
   - sondes-r6
+  - sfc-met   # 2-m T, q and 10-m wind, land and ocean
   - sfc
   - satwnd-r6   # 60 km thinning (tune2/tune3)
   - gnssrorefncep-r6b   # unscaled NCEP errors, rejected below 1 km, x1.3 at 13-20 km, x1.25 at 20-30 km
@@ -238,8 +239,8 @@ variational:
     60km:
       60km:
         3dhybrid:
-          nodes: 8
-          PEPerNode: 32   # 256 tasks total: local BUMP files are for 256 tasks; 4x64 OOM'd on rank 0 with the tune3 obs (r6_met_oci 2024072200, 2026-12-06)
+          nodes: 16
+          PEPerNode: 16   # 256 tasks; three ensemble components of 60 members each
           memory: 235GB
           baseSeconds: 2400   # tune3 observing system (IASI/CrIS/ATMS add about 15-20 %)
           secondsPerEnVarMember: 10
@@ -250,7 +251,7 @@ variational:
       bumpCovVBalDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/v_bal
       # static B has no hydrometeors: Control2Analysis returns a zero static increment for them, and the static
       # weight is 0 for qc qi qr qs qg, so hydrometeor increments come from the ensemble B alone
-      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km.nc   # aerosol weights 0 above 15 km, cos2 taper 12-15 km (2026-12-08)
+      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_metonly_x0p5.nc   # met-aerosol cross-covariance x0.5: components 2-3 are in config/jedi/applications/3dhybrid.yaml
       hybridStaticWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_sta_0p00_clouds_0p20_others_aer0above15km.nc
   ensemble:
     forecasts:
@@ -258,7 +259,7 @@ variational:
       COMMONB:
         PROD:
           60km:
-            maxMembers: 30   # the 30 six-hour member forecasts only (SH 2026-12-04)
+            maxMembers: 60   # 60 six-hour member forecasts
             directory0: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_1_da_view/{{prevDateTime}}'   # r6.1 cycled ensemble: <T-6h>/mem001-030/mpasout.<T> (links to r6_1_cyc; 2024072018 links to the GEFS-based reference, see README.txt)
             filePrefix: mpasout
             memberPrefix: mem
