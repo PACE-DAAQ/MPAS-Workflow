@@ -214,8 +214,8 @@ variational:
     60km:
       60km:
         3dhybrid:
-          nodes: 16
-          PEPerNode: 16   # 256 tasks; two ensemble components of 60 members each
+          nodes: 8
+          PEPerNode: 32   # 256 tasks; two ensemble components of 60 members, estimated 1.3-1.4 TB of 1.9
           memory: 235GB
           baseSeconds: 900   # r5 oci measured 600 s base
           secondsPerEnVarMember: 10
