@@ -1,6 +1,6 @@
 # r6_oci (2026-12-07, SH): aerosol-DA control for r6_met_oci. Same aerosol DA as r6_met_oci (OCI AOD + OpenAQ PM2.5,
 # AERONET monitored; same executable, PRM smold_zmin 200, emissions, static B, hybrid weights 0.8/0.2, 600 km
-# localization, r6.1 ensemble B read from commonB/r6_1_da_view with the same COMPLETE wait), but NO meteorological
+# localization, r6.1 ensemble B read from commonB/r6_60_da_view with the same COMPLETE wait), but NO meteorological
 # observations and the meteorology reset to the GFS analysis at every cycle (updateATMVarsFromCold true), as
 # r5_qfed_oci. It only reads the r6.1 ensemble (never writes to commonB or drives the recentring).
 # ROUND SIX, coupled meteorology + aerosol DA (finalized 2026-12-02 from the 2026-11-13 r6_convmet drafts in
@@ -194,7 +194,7 @@ variational:
   # lockstep ensemble: the r6.1 members for analysis time T are started from r6_met_oci's analysis at T-6h; the
   # analysis at T waits (Cylc xtrigger, no nodes held) for the driver's marker <T-6h>/COMPLETE. The first analysis
   # (2024-07-21 00Z) reads the GEFS-based reference ensemble and does not wait.
-  ensembleReadyFile: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_1_da_view/{{prevDateTime}}/COMPLETE'
+  ensembleReadyFile: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_60_da_view/{{prevDateTime}}/COMPLETE'
   ensembleReadyFrom: '2024072106'
   # tune3 observing system (2026-12-06): r6b GNSS-RO, ASCAT, profilers, satwnd at 60 km, ATMS n20/npp/n21, MHS metop-c,
   # IASI metop-b/c, CrIS-FSR n20/n21 (no CrIS npp in the 2024 GDAS BUFR). Error values: tune2/tune3 refits in the plugs.
@@ -215,7 +215,7 @@ variational:
       60km:
         3dhybrid:
           nodes: 16
-          PEPerNode: 16   # 256 tasks; three ensemble components of 60 members each
+          PEPerNode: 16   # 256 tasks; two ensemble components of 60 members each
           memory: 235GB
           baseSeconds: 900   # r5 oci measured 600 s base
           secondsPerEnVarMember: 10
@@ -226,7 +226,7 @@ variational:
       bumpCovVBalDir: /glade/campaign/ncar/nmmm0081/input/jedi/bump/60km_aug2024_r5/v_bal
       # static B has no hydrometeors: Control2Analysis returns a zero static increment for them, and the static
       # weight is 0 for qc qi qr qs qg, so hydrometeor increments come from the ensemble B alone
-      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_metonly_x0p5.nc   # met-aerosol cross-covariance x0.5: components 2-3 are in config/jedi/applications/3dhybrid.yaml
+      hybridEnsembleWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_coupled_m0p25_a1.nc   # met-aerosol cross-covariance x0.5: the second component is in config/jedi/applications/3dhybrid.yaml
       hybridStaticWeightFile: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_sta_0p00_clouds_0p20_others_aer0above15km.nc
   ensemble:
     forecasts:
@@ -235,7 +235,7 @@ variational:
         PROD:
           60km:
             maxMembers: 60   # 60 six-hour member forecasts
-            directory0: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_1_da_view/{{prevDateTime}}'   # r6.1 cycled ensemble: <T-6h>/mem001-030/mpasout.<T> (links to r6_1_cyc; 2024072018 links to the GEFS-based reference, see README.txt)
+            directory0: '/glade/derecho/scratch/syha/pace_cycling_2024/commonB/r6_60_da_view/{{prevDateTime}}'   # r6.1 cycled ensemble: <T-6h>/mem001-030/mpasout.<T> (links to r6_1_cyc; 2024072018 links to the GEFS-based reference, see README.txt)
             filePrefix: mpasout
             memberPrefix: mem
             memberNDigits: 3
