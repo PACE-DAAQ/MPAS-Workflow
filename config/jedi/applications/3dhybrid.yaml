@@ -126,13 +126,12 @@ cost function:
                 read local nicas: true
 {{EnsemblePbMembers}}
 {{EnsemblePbInflation}}
-    # second ensemble component, same members (2026-12-10). Component 1 (scenario hybridEnsembleWeightFile) is the
-    # coupled one: met x0.25, aerosol x1; component 2 is met only, x0.75. Variances are unchanged and the
-    # met-aerosol cross-covariances are x0.5 (sqrt(0.25 x 1)).
+    # zero-coupling companion: component 1 (scenario hybridEnsembleWeightFile) is met only, component 2 aerosol only,
+    # same members, so the ensemble B has no met-aerosol cross-covariance.
     - weight:
         _ensembleWeightFromFile: &ensembleFullWeightFromFile
           stream name: control
-          filename: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_metonly_x0p75.nc
+          filename: /glade/derecho/scratch/syha/pace_cycling_2024/hybrid_weights_r6/hyb_coef_ens_1p00_clouds_0p80_others_aer0above15km_aeronly.nc
         _ensembleWeightFromValue: &ensembleFullWeightFromValue
           value: {{ensembleCovarianceWeight}}
         <<: *ensembleFullWeightFromFile
